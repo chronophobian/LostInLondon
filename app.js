@@ -93,6 +93,8 @@
   // borough boundaries; the old coarse outline is only for automatic discovery.
   const reviewedPhotos = Array.isArray(window.LONDON_REVIEWED_PHOTOS)
     ? window.LONDON_REVIEWED_PHOTOS : [];
+  const datedPhotos = Array.isArray(window.LONDON_DATED_PHOTOS)
+    ? window.LONDON_DATED_PHOTOS : [];
   const excludedPhotoIds = new Set([84881596,88693022,88695637,21256092]);
   const unsuitablePhotoTitle = /manhole|parakeet|cover of a drain/i;
 
@@ -518,7 +520,10 @@
   }
 
   async function reviewedReadyPhoto(token) {
-    const eligible = reviewedPhotos.filter(item =>
+    const pool = settings.type === 'both' ? datedPhotos : reviewedPhotos;
+    const eligible = pool.filter(item =>
+      (settings.type !== 'both' || Number.isInteger(item.year) &&
+        item.year >= MIN_YEAR && item.year <= MAX_YEAR) &&
       !usedPhotos.has(item.id) && inPlayArea(item.lat,item.lon,true));
     const spaced = item => !recentPhotos.slice(0,5).some(previous =>
       haversine(item.lat,item.lon,previous.lat,previous.lon) < 0.6);
@@ -541,7 +546,7 @@
           const url = candidate[field];
           if (token !== runToken || signal.aborted ||
               !await imageLoads(url,token,signal,5500)) throw new Error('Reviewed image unavailable');
-          return {...candidate,url,year:null};
+          return {...candidate,url,year:settings.type === 'both' ? candidate.year : null};
         }));
       } catch { return null; }
       finally { controllers.forEach(controller => controller.abort()); }
@@ -590,22 +595,8 @@
     }
   }
 
-  async function getReadyPhoto(token, useCache=true) {
-    if (settings.type === 'place') return reviewedReadyPhoto(token);
-    if (useCache) {
-      const indexed=await catalogueReadyPhoto(token);
-      if (indexed) return indexed;
-      const cached=await cachedReadyPhoto(token);
-      if (cached) return cached;
-    }
-    for (let attempt=0; attempt<7; attempt++) {
-      if (token !== runToken) return null;
-      const candidate = await findCandidate(token);
-      if (token !== runToken) return null;
-      if (!candidate) return null;
-      if (await imageLoads(candidate.url, token)) return candidate;
-    }
-    return null;
+  function getReadyPhoto(token) {
+    return reviewedReadyPhoto(token);
   }
 
   // Hedge a slow first photo search only after 650 ms. Both attempts still
@@ -697,17 +688,8 @@
       if (token !== runToken) return;
       prefetchedPhoto = null;
     }
-    if (!candidate) {
-      // Two staggered seed searches can reduce the slowest initial loads.
-      // Later rounds keep the existing single-photo prefetch pipeline.
-      if (roundIndex === 0 && settings.type === 'both') {
-        candidate = await catalogueReadyPhoto(token);
-        if (!candidate && token === runToken) candidate = await cachedReadyPhoto(token);
-        if (!candidate && token === runToken) candidate = await fastFirstPhoto(token);
-      }
-      if (!candidate && token === runToken) candidate = await getReadyPhoto(token,false);
-      if (token !== runToken) return;
-    }
+    if (!candidate && token === runToken) candidate = await getReadyPhoto(token);
+    if (token !== runToken) return;
     if (candidate) {
       photo = candidate;
       // Only mark a photo as seen after its image has actually loaded.
@@ -732,9 +714,7 @@
     $('photo-loading').classList.add('hidden');
     $('photo-error').classList.remove('hidden');
     $('photo-error').querySelector('strong').textContent = 'NO SUITABLE PHOTO COULD BE LOADED';
-    $('panel-foot').textContent = settings.type === 'place' ?
-      'The reviewed photo could not load. Try another location.' :
-      'Commons did not respond with a suitable photo. Try another location.';
+    $('panel-foot').textContent = 'The reviewed photo could not load. Try another location.';
   }
 
   function updateCredit(candidate) {
@@ -746,7 +726,7 @@
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
     a.textContent = 'CREDIT / SOURCE ↗';
-    if (candidate.attribution) a.title = candidate.attribution;
+    if (candidate.attribution && settings.type === 'place') a.title = candidate.attribution;
     el.append(a);
     if (candidate.licenseLink?.startsWith('https://')) {
       const license = document.createElement('a');
