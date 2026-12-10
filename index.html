@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://commons.wikimedia.org" crossorigin>
   <link rel="preconnect" href="https://upload.wikimedia.org">
   <link rel="stylesheet" href="vendor/leaflet.css?v=1.9.4">
-  <link rel="stylesheet" href="styles.css?v=20261030-14">
+  <link rel="stylesheet" href="styles.css?v=20261210-21">
 </head>
 <body>
   <div class="app-shell">
@@ -146,11 +146,11 @@
             </div>
             <div class="map-holder"><div id="map" role="application" aria-label="Map centred on London: drag and zoom, tap to place your guess"></div><button type="button" id="reset-map" class="reset-london-button" aria-label="Reset map to London" title="Reset map to London"><span aria-hidden="true">⌖</span> RESET TO LONDON</button><div class="map-hint" id="map-hint">↳ TAP THE MAP TO DROP YOUR GUESS</div></div>
             <div class="year-guess" id="year-guess"><div class="year-topline"><div><span class="panel-kicker">TIME MACHINE</span><h3>WHEN WAS IT TAKEN?</h3></div><output id="year-number" for="year-slider">2026</output></div><input id="year-slider" type="range" min="1850" max="2026" value="2026" step="1" aria-label="Guess photograph year"><div class="year-scale"><span>1850</span><span>1900</span><span>1950</span><span>2000</span><span id="year-max-label">2026</span></div></div>
-            <div class="guess-actions"><div class="selected-coords" id="selected-coords"><span class="pin-small">●</span> NO PIN PLACED YET</div><button id="submit-guess" class="button button-main guess-button" type="button" disabled>LOCK IN WHERE + WHEN <span>→</span></button></div>
             <div class="panel-foot" id="panel-foot">Both answers count. Photo dates come from original image metadata.</div>
           </div>
         </div>
         <div class="progress-track" id="progress-track" aria-label="Round progress"></div>
+        <div class="round-action"><div class="round-action-inner"><div class="guess-actions round-controls"><div class="selected-coords" id="selected-coords"><span class="pin-small">●</span> NO PIN PLACED YET</div><button id="submit-guess" class="button button-main guess-button" type="button" disabled>LOCK IN WHERE + WHEN <span>→</span></button></div></div></div>
       </section>
 
       <section id="result" class="result-wrap hidden" aria-label="Round result">
@@ -163,16 +163,16 @@
           <div class="result-breakdown"><div><span>WHERE POINTS</span><strong id="result-place-points">0 / 5,000</strong></div><div id="result-time-breakdown"><span>WHEN POINTS</span><strong id="result-year-points">0 / 5,000</strong></div></div>
           <div class="time-reveal" id="time-reveal"><span>THE DATE</span><strong id="correct-year">1984</strong><span id="year-delta">YOUR GUESS: 1990 · 6 YEARS OUT</span></div>
           <div class="location-reveal"><span>THE ACTUAL LOCATION</span><h3 id="result-location">Camden Town</h3><p id="result-area">NORTH LONDON</p></div>
-          <button class="button button-main" id="next-round" type="button">NEXT LOCATION <span>→</span></button>
         </div>
         <div class="result-map-wrap"><div id="result-map" aria-label="Map showing your guess and the correct location"></div><div class="result-legend"><span><i class="legend-guess"></i> YOUR GUESS</span><span><i class="legend-actual"></i> ACTUAL LOCATION</span></div></div>
+        <div class="round-action"><div class="round-action-inner"><div class="round-controls"><button class="button button-main" id="next-round" type="button">NEXT LOCATION <span>→</span></button></div></div></div>
       </section>
 
       <section id="finished" class="finished-wrap hidden" aria-label="Game complete">
         <div class="finish-detail"><div class="eyebrow"><span class="line"></span> EXPLORATION COMPLETE</div><div class="finish-symbol">◎</div><h1 id="finish-title">LONDON <em>LEGEND.</em></h1><p id="finish-desc">You've wandered all across the capital.</p><div class="final-score-label">YOUR FINAL SCORE</div><div class="final-score"><b id="final-points">21,800</b><span id="final-max">/ 25,000 PTS</span></div><p class="best-score" id="best-score"></p><div class="finish-actions"><button id="play-again" class="button button-main" type="button">PLAY AGAIN <span>↻</span></button><button id="share-result" class="button button-outline" type="button">SHARE YOUR SCORE ↗</button></div><div class="finish-note">CHALLENGE YOUR MATES. NO LOGIN, NO NONSENSE. REAL PHOTOS OF LONDON.</div></div>
       </section>
     </main>
-    <footer class="footer"><span>LOST IN LONDON <b>✳</b> BETA 0.20 · A COMMUNITY CITY GAME · BY CHRONOPHOBIAN · <a href="https://ko-fi.com/chr0n0ph0bian" target="_blank" rel="noopener noreferrer">SUPPORT 🍺</a></span><span>GEO-TAGGED PHOTOS + DATES: <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">WIKIMEDIA COMMONS</a> · MAP: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OPENSTREETMAP CONTRIBUTORS</a> · RIVER: <a href="https://www.ordnancesurvey.co.uk/products/os-open-rivers" target="_blank" rel="noopener noreferrer">OS OPEN RIVERS</a> · CONTAINS OS DATA © CROWN COPYRIGHT AND DATABASE RIGHT 2026 (<a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener noreferrer">OGL v3</a>)</span></footer>
+    <footer class="footer"><span>LOST IN LONDON <b>✳</b> BETA 0.21 · A COMMUNITY CITY GAME · BY CHRONOPHOBIAN · <a href="https://ko-fi.com/chr0n0ph0bian" target="_blank" rel="noopener noreferrer">SUPPORT 🍺</a></span><span>GEO-TAGGED PHOTOS + DATES: <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">WIKIMEDIA COMMONS</a> · MAP: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OPENSTREETMAP CONTRIBUTORS</a> · RIVER: <a href="https://www.ordnancesurvey.co.uk/products/os-open-rivers" target="_blank" rel="noopener noreferrer">OS OPEN RIVERS</a> · CONTAINS OS DATA © CROWN COPYRIGHT AND DATABASE RIGHT 2026 (<a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener noreferrer">OGL v3</a>)</span></footer>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
