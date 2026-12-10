@@ -74,7 +74,7 @@
 
   const IGNORED_TITLES = /(?:\.svg$|diagram|floor.?plan|location.?map|coat of arms|icon|logo|map of|screenshot|poster|advertis|infographic|route map|blue plaque closeup)/i;
 
-  const settings = {area:'all', type:'both', rounds:5, timer:0};
+  const settings = {area:'all', type:'place', rounds:5, timer:0};
   let roundIndex = 0, points = 0, photo = null, guess = null;
   let map = null, resultMap = null, guessMarker = null, loading = false;
   let yearValue = MAX_YEAR, timerInterval = null, deadline = 0, runToken = 0;
@@ -88,6 +88,13 @@
   const cataloguePhotos = Array.isArray(window.LONDON_PHOTO_CATALOG)
     ? window.LONDON_PHOTO_CATALOG : [];
   const failedCatalogueUrls = new Set();
+  // Kept separate from the automatic index so its weekly refresh cannot
+  // replace the reviewed rounds. All curated pins were checked against London
+  // borough boundaries; the old coarse outline is only for automatic discovery.
+  const reviewedPhotos = Array.isArray(window.LONDON_REVIEWED_PHOTOS)
+    ? window.LONDON_REVIEWED_PHOTOS : [];
+  const excludedPhotoIds = new Set([84881596,88693022,88695637,21256092]);
+  const unsuitablePhotoTitle = /manhole|parakeet|cover of a drain/i;
 
   const userPhoto = $('location-photo');
   const yearSlider = $('year-slider');
@@ -121,7 +128,8 @@
   }
 
   function validCachedPhoto(item) {
-    return item && Number.isInteger(item.id) &&
+    return item && Number.isInteger(item.id) && !excludedPhotoIds.has(item.id) &&
+      !unsuitablePhotoTitle.test(item.title || '') &&
       Number.isFinite(item.lat) && Number.isFinite(item.lon) &&
       (item.year === null || Number.isInteger(item.year) &&
         item.year >= MIN_YEAR && item.year <= MAX_YEAR) &&
@@ -303,8 +311,8 @@
     return nearest;
   }
 
-  function inPlayArea(lat, lon) {
-    if (!pointInPolygon(lat, lon, LONDON_POLYGON)) return false;
+  function inPlayArea(lat, lon, boroughVerified = false) {
+    if (!boroughVerified && !pointInPolygon(lat, lon, LONDON_POLYGON)) return false;
     if (settings.area === 'central') return haversine(lat, lon, ...LONDON_CENTER) <= 7;
     if (settings.area === 'north' || settings.area === 'south') {
       // Exclude geotags right on our simplified river path; they could
@@ -348,7 +356,8 @@
     if (!Number.isFinite(coords.lat) || !Number.isFinite(coords.lon) || !inPlayArea(coords.lat, coords.lon)) return null;
     if ((image.width || 0) < 780 || (image.height || 0) < 450) return null;
     if (!['image/jpeg','image/png','image/webp'].includes(image.mime)) return null;
-    if (IGNORED_TITLES.test(page.title)) return null;
+    if (excludedPhotoIds.has(page.pageid) || IGNORED_TITLES.test(page.title) ||
+        unsuitablePhotoTitle.test(page.title)) return null;
     const year = creationYear(image);
     if (year === null && settings.type === 'both') return null;
     const url = image.thumburl || image.url;
@@ -508,6 +517,34 @@
     });
   }
 
+  async function reviewedReadyPhoto(token) {
+    const eligible = reviewedPhotos.filter(item =>
+      !usedPhotos.has(item.id) && inPlayArea(item.lat,item.lon,true));
+    const spaced = item => !recentPhotos.slice(0,5).some(previous =>
+      haversine(item.lat,item.lon,previous.lat,previous.lon) < 0.6);
+    // Never repeat within one game. Across games, use unseen scenes first
+    // and relax the distance preference rather than falling back to an unreviewed image.
+    const unseen = eligible.filter(item => !hasSeenPhoto(item.id));
+    const seen = eligible.filter(item => hasSeenPhoto(item.id));
+    const candidates = [
+      ...shuffle(unseen.filter(spaced)),
+      ...shuffle(unseen.filter(item => !spaced(item))),
+      ...shuffle(seen.filter(spaced)),
+      ...shuffle(seen.filter(item => !spaced(item)))
+    ];
+    for (const candidate of candidates.slice(0,5)) {
+      if (token !== runToken) return null;
+      for (const url of new Set([candidate.url,candidate.original])) {
+        if (token !== runToken) return null;
+        if (await imageLoads(url,token,null,2200)) {
+          usedPhotos.add(candidate.id);
+          return {...candidate,url,year:null};
+        }
+      }
+    }
+    return null;
+  }
+
   async function catalogueReadyPhoto(token) {
     // This is the preferred path on a fresh visit: previously verified
     // Wikimedia metadata, filtered again for today's area and game mode.
@@ -543,6 +580,7 @@
   }
 
   async function getReadyPhoto(token, useCache=true) {
+    if (settings.type === 'place') return reviewedReadyPhoto(token);
     if (useCache) {
       const indexed=await catalogueReadyPhoto(token);
       if (indexed) return indexed;
@@ -651,7 +689,7 @@
     if (!candidate) {
       // Two staggered seed searches can reduce the slowest initial loads.
       // Later rounds keep the existing single-photo prefetch pipeline.
-      if (roundIndex === 0) {
+      if (roundIndex === 0 && settings.type === 'both') {
         candidate = await catalogueReadyPhoto(token);
         if (!candidate && token === runToken) candidate = await cachedReadyPhoto(token);
         if (!candidate && token === runToken) candidate = await fastFirstPhoto(token);
@@ -683,7 +721,9 @@
     $('photo-loading').classList.add('hidden');
     $('photo-error').classList.remove('hidden');
     $('photo-error').querySelector('strong').textContent = 'NO SUITABLE PHOTO COULD BE LOADED';
-    $('panel-foot').textContent = 'Commons did not respond with a suitable photo. Try another location.';
+    $('panel-foot').textContent = settings.type === 'place' ?
+      'The reviewed photo could not load. Try another location.' :
+      'Commons did not respond with a suitable photo. Try another location.';
   }
 
   function updateCredit(candidate) {
@@ -695,6 +735,7 @@
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
     a.textContent = 'CREDIT / SOURCE ↗';
+    if (candidate.attribution) a.title = candidate.attribution;
     el.append(a);
     if (candidate.licenseLink?.startsWith('https://')) {
       const license = document.createElement('a');
@@ -1161,7 +1202,10 @@
     }
     resultMap.eachLayer(layer => {if (!(layer instanceof L.TileLayer)) resultMap.removeLayer(layer);});
     const target=[photo.lat,photo.lon];
-    L.marker(target,{icon:makeIcon(true)}).addTo(resultMap).bindPopup('ACTUAL PHOTO LOCATION');
+    const label = photo.pinType === 'landmark' ? 'PHOTOGRAPHED LANDMARK' :
+      photo.pinType === 'camera' ? 'CAMERA POSITION' :
+      photo.pinType === 'source geotag' ? 'SOURCE GEOTAG' : 'ACTUAL PHOTO LOCATION';
+    L.marker(target,{icon:makeIcon(true)}).addTo(resultMap).bindPopup(label);
     if (guess) {
       L.marker(guess,{icon:makeIcon()}).addTo(resultMap).bindPopup('YOUR PIN');
       L.polyline([guess,target],{color:'#d5eeff',weight:3,dashArray:'7,7',opacity:0.8}).addTo(resultMap);
@@ -1189,7 +1233,10 @@
     $('result-round').textContent = String(roundIndex+1).padStart(2,'0');
     $('result-distance').innerHTML = distance === null ? '— <small>KM</small>' : distance < 1 ? `${Math.round(distance*1000)} <small>M</small>` : `${distance.toFixed(distance<10?2:1)} <small>KM</small>`;
     $('result-headline').textContent = expired && !guess ? 'Time ran out!' : distance !== null && distance<1 ? 'You know your streets.' : distance !== null && distance<5 ? 'Solid London instincts.' : 'The capital is a big place.';
-    $('result-subtitle').textContent = expired ? 'The countdown ended. Here’s your round score.' : 'Here’s where the photo was actually taken.';
+    $('result-subtitle').textContent = expired ? 'The countdown ended. Here’s your round score.' :
+      photo.pinType === 'landmark' ? 'This round used the landmark’s location.' :
+      photo.pinType === 'source geotag' ? 'This round used the photo’s source geotag.' :
+      'Here’s where the photo was actually taken.';
     $('result-points').textContent = `+${formatNumber(earned)}`;
     $('result-score-max').textContent = `/ ${formatNumber(roundMax())}`;
     $('result-place-points').textContent = `${formatNumber(locationPoints)} / 5,000`;

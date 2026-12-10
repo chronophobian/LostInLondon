@@ -37,7 +37,8 @@ Then visit http://localhost:8000.
 
 ## Where the photographs come from
 
-- **Wikimedia Commons API:** The game requests photo files with geocoordinates, valid image dimensions and original creation date information. It uses the file's `DateTimeOriginal` metadata to determine the year, not the upload timestamp. A photo missing a trustworthy parseable year is excluded in **Where + When** mode. In **Where Only** mode, the original year is not required.
+- **Where Only (default):** 200 individually reviewed photographs from all 32 boroughs and the City of London. `reviewed-photos.js` records each Commons source, photographer, licence and answer pin in WGS 84 (EPSG:4326). Pins may represent the photographed landmark, camera position, or a source geotag whose type was not specified. Rounds draw from this list only, respect the selected area, and do not repeat within a game. Images are loaded from Wikimedia Commons as needed, with the original as a fallback if the preview fails. The curated list is not replaced by the weekly catalogue refresh.
+- **Where + When:** The game requests photo files with geocoordinates, valid image dimensions and original creation date information. It uses the file's `DateTimeOriginal` metadata to determine the year, not the upload timestamp. A photo missing a trustworthy parseable year is excluded in **Where + When** mode. In **Where Only** mode, the original year is not required.
 - **Credits and licences:** Each loaded photo includes the creator attribution, a link to its Commons file page and, when supplied, its licence. Please keep this credit line visible when modifying the game.
 - **OpenStreetMap:** Maps are rendered with Leaflet and OpenStreetMap data/tiles and retain the required copyright credit.
 
@@ -52,20 +53,20 @@ Then visit http://localhost:8000.
 - This is a **photo-guessing game**, not navigable Google Street View. You can zoom/pan each photograph; you cannot walk around the street. Google Street View integration would require additional implementation, credentials and terms review.
 - London filtering is based on an **approximate Greater London outline**, not authoritative borough boundaries. The inner-London option uses a 7 km radius rather than exact fare zones.
 - Commons photo coordinates, captions and dates are community-supplied and may occasionally be imperfect. The date recorded for a scanned historical photograph may not reflect the shutter date. This is an exploratory game, not a certified historic GIS dataset.
-- Fresh photos are randomly queried from Wikimedia Commons, while previously validated-but-unseen candidates may be reused locally for faster starts. Photo discovery is not centrally curated, and fresh requests still depend on the Commons API's availability. Many date-tagged geolocated Commons photos are relatively recent, so historic variety may be uneven. Photo searches may fail on slow or restricted networks, and there is a **Try another location** button.
+- In Where + When, fresh photos are randomly queried from Wikimedia Commons, while previously validated-but-unseen candidates may be reused locally for faster starts. Photo discovery is not centrally curated, and fresh requests still depend on the Commons API's availability. Many date-tagged geolocated Commons photos are relatively recent, so historic variety may be uneven. Photo searches may fail on slow or restricted networks, and there is a **Try another location** button.
 - The share button copies your **website link** or invokes your device's share sheet. Players receive random rounds, not the same seeded/daily challenge. Scores are local to each browser, not posted to a leaderboard.
 - This is a small personal/demo site. Before high-traffic promotion, review the Wikimedia Commons API etiquette/terms and [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/) and consider a dedicated map tile provider.
 
 
 **Additional place search attribution:** Landmark and place search is provided by [Photon (komoot)](https://photon.komoot.io/) using © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under ODbL. Place search is separate from the Wikimedia Commons image metadata and Ordnance Survey river geometry. The public Photon endpoint is provided on a best-effort basis with fair-use limits.
 
-### Offline-first photo discovery (BETA 0.16)
+### Automatic photo discovery in Where + When
 
-The game first checks `photo-catalog.js`, a **metadata-only index** of validated Wikimedia Commons photos. Photographs themselves remain on Wikimedia Commons, with their original creators and licences.
+Where + When first checks `photo-catalog.js`, a **metadata-only index** of validated Wikimedia Commons photos. Photographs themselves remain on Wikimedia Commons, with their original creators and licences.
 
 The index is generated outside gameplay by `scripts/build_photo_catalog.py` and refreshed through `.github/workflows/refresh-photo-catalog.yml`. The workflow can run manually or weekly. The generator makes a modest number of sequential, identified Wikimedia API requests and replaces the catalogue only after minimum validation checks. It stores Commons IDs, coordinates, capture year where known, image URL, source, author, licence and licence link — never image files.
 
-For each round, cached and indexed records must still pass the selected game area's coordinates and, in Where + When mode, the original date test. Seen photos are excluded. If the catalogue is empty, exhausted or an image fails to load, the existing live Commons search remains available. Image downloads still depend on Wikimedia and the player's connection. The game does not mirror or proxy photos.
+For each round, cached and indexed records must still pass the selected game area's coordinates and, in Where + When mode, the original date test. Seen photos are excluded. If the catalogue is empty, exhausted or an image fails to load, the existing live Commons search remains available. Image downloads still depend on Wikimedia and the player's connection. The game does not mirror or proxy photos. Reviewed location rounds are not eligible in Where + When because their dates have not been validated as a set.
 
 **First build:** In GitHub, open **Actions → Refresh London photo catalogue → Run workflow** if the initial push has not triggered an automatic build. The initial version of `photo-catalog.js` contains zero photos until the generator succeeds. Do not assume the loading improvement is active before the index is populated.
 
