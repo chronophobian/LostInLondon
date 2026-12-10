@@ -1195,6 +1195,7 @@
     const target=[photo.lat,photo.lon];
     const label = photo.pinType === 'landmark' ? 'PHOTOGRAPHED LANDMARK' :
       photo.pinType === 'camera' ? 'CAMERA POSITION' :
+      photo.pinType === 'approximate camera' ? 'APPROXIMATE CAMERA POSITION' :
       photo.pinType === 'source geotag' ? 'SOURCE GEOTAG' : 'ACTUAL PHOTO LOCATION';
     L.marker(target,{icon:makeIcon(true)}).addTo(resultMap).bindPopup(label);
     if (guess) {
@@ -1217,7 +1218,9 @@
     const distance = guess ? haversine(guess[0],guess[1],photo.lat,photo.lon) : null;
     const locationPoints = distance === null ? 0 : Math.round(5000 * Math.exp(-distance/(settings.area==='central'?3.5:7.5)));
     const yearDifference = photo.year === null ? null : Math.abs(yearValue-photo.year);
-    const timePoints = settings.type==='both' && yearDifference !== null ? Math.round(5000*Math.exp(-yearDifference/16)) : 0;
+    const yearTolerance = photo.yearTolerance || 0;
+    const timePoints = settings.type==='both' && yearDifference !== null ?
+      Math.round(5000*Math.exp(-Math.max(0,yearDifference-yearTolerance)/16)) : 0;
     const earned = locationPoints + timePoints;
     points += earned;
     sceneReady = false;
@@ -1227,6 +1230,7 @@
     $('result-subtitle').textContent = expired ? 'The countdown ended. Here’s your round score.' :
       photo.pinType === 'landmark' ? 'This round used the landmark’s location.' :
       photo.pinType === 'source geotag' ? 'This round used the photo’s source geotag.' :
+      photo.pinType === 'approximate camera' ? 'The archive caption places the camera near this pin.' :
       'Here’s where the photo was actually taken.';
     $('result-points').textContent = `+${formatNumber(earned)}`;
     $('result-score-max').textContent = `/ ${formatNumber(roundMax())}`;
@@ -1234,8 +1238,10 @@
     $('result-year-points').textContent = `${formatNumber(timePoints)} / 5,000`;
     $('result-time-breakdown').classList.toggle('hidden',settings.type!=='both');
     $('time-reveal').classList.toggle('hidden',settings.type!=='both');
-    $('correct-year').textContent = photo.year === null ? 'Unknown' : String(photo.year);
-    $('year-delta').textContent = photo.year === null ? '' : `YOUR GUESS: ${yearValue} · ${yearDifference} ${yearDifference===1?'YEAR':'YEARS'} OUT`;
+    $('correct-year').textContent = photo.year === null ? 'Unknown' : yearTolerance ? `c. ${photo.year}` : String(photo.year);
+    $('year-delta').textContent = photo.year === null ? '' : yearTolerance ?
+      `YOUR GUESS: ${yearValue} · FULL POINTS WITHIN ${yearTolerance} YEAR OF THE ARCHIVE DATE` :
+      `YOUR GUESS: ${yearValue} · ${yearDifference} ${yearDifference===1?'YEAR':'YEARS'} OUT`;
     $('result-location').textContent = photo.title.length>74 ? photo.title.slice(0,71)+'…' : photo.title;
     $('result-area').textContent = describeArea(photo.lat,photo.lon) + ' · '+photo.lat.toFixed(4)+'°, '+photo.lon.toFixed(4)+'°';
     $('next-round').innerHTML = roundIndex+1===settings.rounds ? 'VIEW FINAL SCORE <span>→</span>' : 'NEXT LOCATION <span>→</span>';
