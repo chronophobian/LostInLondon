@@ -380,3 +380,94 @@ html:has(#game:not(.hidden), #result:not(.hidden)) {
   .round-controls .button { width: 100%; }
   .round-controls .selected-coords { font-size: 10px; }
 }
+
+/* Setup and final-score actions share the in-round control bar. */
+html:has(#welcome:not(.hidden), #finished:not(.hidden)) {
+  scroll-padding-bottom: calc(var(--round-action-space) + env(safe-area-inset-bottom, 0px));
+}
+.app-shell:has(#welcome:not(.hidden), #finished:not(.hidden)) {
+  padding-bottom: calc(var(--round-action-space) + env(safe-area-inset-bottom, 0px));
+}
+.app-shell:has(#finished:not(.hidden)) .toast {
+  bottom: calc(var(--round-action-space) + env(safe-area-inset-bottom, 0px));
+}
+.welcome-wrap { overflow: visible; grid-template-columns: minmax(0, 1fr) minmax(0, 1.14fr); }
+.welcome-body { min-width: 0; }
+.welcome-body .settings {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.welcome-body .settings fieldset { min-width: 0; }
+.welcome-body .settings fieldset:nth-child(-n+2) { grid-column: 1 / -1; }
+.welcome-body .settings .segmented {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.welcome-body .settings .segmented button {
+  min-height: 40px;
+  min-width: 0;
+  padding: 8px 6px;
+  line-height: 1.2;
+}
+.welcome-body #start-game { min-width: 0; }
+.finish-action .finish-actions { margin: 0; }
+.finish-action .button { min-width: 0; }
+.finish-action .button-outline { background: #172638; }
+.final-score { flex-wrap: wrap; }
+@media (min-width: 761px) and (max-height: 960px) {
+  .app-shell:has(#welcome:not(.hidden), #finished:not(.hidden)) .topbar {
+    height: 56px;
+    flex: 0 0 56px;
+  }
+  .welcome-wrap, .finished-wrap { min-height: 0; }
+  .welcome-body { padding-block: 18px; }
+  .welcome-body h1 {
+    margin-block: 14px;
+    font-size: clamp(46px, 5.7vw, min(9dvh, 88px));
+  }
+  .welcome-body > p { margin-block: 9px; line-height: 1.45; }
+  .welcome-body .settings { margin-block: 14px; }
+  .welcome-body .settings legend { margin-bottom: 5px; }
+  .welcome-art { min-height: 0; }
+  .welcome-foot { margin-top: 10px !important; }
+  .creator-support { margin-top: 10px; }
+  .finished-wrap { padding-block: 16px; }
+}
+.finish-detail .finish-symbol {
+  width: clamp(48px, 12dvh, 96px);
+  height: clamp(48px, 12dvh, 96px);
+  margin-top: clamp(8px, 2.5dvh, 25px);
+  font-size: clamp(35px, 9dvh, 77px);
+}
+.finish-detail h1 {
+  max-width: 100%;
+  margin-block: clamp(10px, 2dvh, 24px);
+  font-size: clamp(42px, min(11vw, 12dvh), 126px);
+}
+.finish-detail .final-score-label { margin-top: clamp(14px, 3dvh, 42px); }
+.finish-detail .final-score b { font-size: clamp(51px, min(14vw, 13dvh), 138px); }
+.finish-detail .finish-note { margin-top: clamp(14px, 3dvh, 38px); }
+@media (max-width: 760px) {
+  .app-shell:has(#welcome:not(.hidden), #finished:not(.hidden)) .topbar {
+    height: 52px;
+    flex: 0 0 52px;
+  }
+  .welcome-wrap { min-height: 0; }
+  .welcome-art { height: clamp(82px, 17dvh, 146px); min-height: 0; }
+  .welcome-body { width: 100%; padding: 15px 14px 20px; }
+  .welcome-body h1 { font-size: clamp(36px, 9vw, 62px); margin: 9px 0; }
+  .welcome-body > p { font-size: 13px; line-height: 1.4; margin: 8px 0; }
+  .welcome-body .settings { margin: 12px 0; gap: 9px; }
+  .welcome-body .settings legend { margin-bottom: 5px; }
+  .welcome-body .settings .segmented button { font-size: clamp(8px, 2.2vw, 11px); }
+  .welcome-foot { margin-top: 10px !important; }
+  .finished-wrap { min-height: 0; padding: 19px 14px; }
+  .finish-detail .finish-note { line-height: 1.5; }
+  .finish-action .finish-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .finish-action .button { font-size: 10px; padding: 8px 9px; gap: 4px; letter-spacing: .6px; }
+}
