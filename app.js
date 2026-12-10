@@ -532,17 +532,28 @@
       ...shuffle(seen.filter(spaced)),
       ...shuffle(seen.filter(item => !spaced(item)))
     ];
-    for (const candidate of candidates.slice(0,5)) {
-      if (token !== runToken) return null;
-      for (const url of new Set([candidate.url,candidate.original])) {
-        if (token !== runToken) return null;
-        if (await imageLoads(url,token,null,2200)) {
-          usedPhotos.add(candidate.id);
+    const probe = async (items, field) => {
+      const controllers = items.map(() => new AbortController());
+      try {
+        return await Promise.any(items.map(async (candidate,index) => {
+          if (index) await new Promise(resolve => setTimeout(resolve, 350 * index));
+          const signal = controllers[index].signal;
+          const url = candidate[field];
+          if (token !== runToken || signal.aborted ||
+              !await imageLoads(url,token,signal,5500)) throw new Error('Reviewed image unavailable');
           return {...candidate,url,year:null};
-        }
-      }
-    }
-    return null;
+        }));
+      } catch { return null; }
+      finally { controllers.forEach(controller => controller.abort()); }
+    };
+    const first = candidates.slice(0,2);
+    const next = candidates.slice(2,5);
+    const selected = await probe(first,'url') || (token === runToken && await probe(next,'url')) ||
+      (token === runToken && await probe([...first,...next]
+        .filter(item => item.url !== item.original).slice(0,2),'original'));
+    if (!selected || token !== runToken) return null;
+    usedPhotos.add(selected.id);
+    return selected;
   }
 
   async function catalogueReadyPhoto(token) {
