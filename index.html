@@ -45,6 +45,12 @@
       #welcome .settings .segmented button { min-height: 36px; }
       #welcome .creator-support { display: grid; grid-template-columns: minmax(0,1fr) auto; }
     }
+    .landing-support-space { display: none; }
+    @media (min-width: 1300px) and (min-height: 820px) {
+      #welcome .welcome-body { align-self: stretch; display: flex; flex-direction: column; }
+      #welcome .welcome-body::before { content: ""; flex: 1 0 0px; }
+      #welcome .landing-support-space { display: block; flex: 1 0 0px; }
+    }
   </style>
 </head>
 <body>
@@ -136,6 +142,7 @@
             </div>
           </div>
           <p class="welcome-foot">FREE TO PLAY <span>✳</span> NO ACCOUNT REQUIRED <span>✳</span> BEST ON DESKTOP OR MOBILE</p>
+          <div class="landing-support-space" aria-hidden="true"></div>
           <aside class="creator-support" aria-label="Creator and voluntary support">
             <div class="creator-support-copy">
               <span class="creator-kicker">BUILT FOR LONDON EXPLORERS</span>
