@@ -16,7 +16,7 @@
   <style>
     html:has(#welcome:not(.hidden)) { overscroll-behavior-y: none; }
     #welcome .setup-action #start-game { height: 49px; padding-block: 10px; }
-    #welcome { min-height: 0; flex: 1; } @media (min-width: 1000px) { #welcome { --landing-offset: clamp(10px, calc(18vw - 238px), 76px); overflow: clip; } #welcome .welcome-art, #welcome .welcome-body { position: relative; inset-inline-start: var(--landing-offset); } } @media (min-width: 900px) { .game-view .play-grid { grid-template-columns: minmax(0, 1fr) minmax(320px, 1.08fr); } }
+    #welcome { min-height: 0; flex: 1; } @media (min-width: 1000px) { #welcome { --landing-offset: clamp(10px, calc(18vw - 238px), 76px); overflow: clip; } #welcome .welcome-art, #welcome .welcome-body { position: relative; inset-inline-start: var(--landing-offset); } } @media (min-width: 900px) { .app-shell:has(#game:not(.hidden)) .topbar { height: 56px; flex: 0 0 56px; } .app-shell:has(#game:not(.hidden)) > .footer { padding-block: 6px; } .game-view { min-height: 0; padding-block: 8px; } .game-view .progress-track { padding-top: 8px; } .game-view .play-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1 1 auto; min-height: 0; max-height: none; } }
     #welcome .settings legend { color: var(--accent); }
     #welcome .settings > fieldset { grid-column: 1 / -1; }
 
