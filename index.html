@@ -21,6 +21,30 @@
     .open-beta-note a { color: var(--accent); font-weight: 700; text-underline-offset: .15em; }
     .open-beta-note a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .open-beta-note small { color: #a6b7c9; font-size: .92em; }
+    /* The landing page has one 70px action bar, without a round-position row. */
+    html:has(#welcome:not(.hidden)) { --round-action-space: 70px; overscroll-behavior-y: none; }
+    #welcome .setup-action #start-game { height: 49px; padding-block: 10px; }
+    #welcome { min-height: 0; flex: 1; }
+    #welcome .open-beta-note { margin-bottom: 8px; }
+
+    @media (min-width: 761px) {
+      .app-shell:has(#welcome:not(.hidden)) > .footer { padding-block: 7px; }
+      #welcome .welcome-body { padding-block: clamp(8px, 1.25dvh, 16px); }
+      #welcome .welcome-body h1 { margin-block: 9px; font-size: clamp(39px, min(5.1vw, 6.8dvh), 91px); }
+      #welcome .welcome-body > p { margin-block: 8px; }
+      #welcome .settings { margin-block: 8px; gap: 8px; }
+      #welcome .open-beta-note { padding-block: 6px; line-height: 1.35; }
+      #welcome .open-beta-note p + p { margin-top: 2px; }
+      #welcome .settings legend { margin-bottom: 5px; }
+      #welcome .welcome-foot { margin-top: 8px !important; }
+      #welcome .creator-support { margin-top: 7px; padding-block: 8px; gap: 9px; }
+      #welcome .creator-pint-link { min-height: 34px; }
+    }
+    @media (min-width: 1000px) {
+      #welcome .settings fieldset:nth-child(-n+2) { grid-column: auto; }
+      #welcome .settings .segmented button { min-height: 36px; }
+      #welcome .creator-support { display: grid; grid-template-columns: minmax(0,1fr) auto; }
+    }
   </style>
 </head>
 <body>
