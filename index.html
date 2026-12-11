@@ -13,6 +13,15 @@
   <link rel="preconnect" href="https://upload.wikimedia.org">
   <link rel="stylesheet" href="vendor/leaflet.css?v=1.9.4">
   <link rel="stylesheet" href="styles.css?v=20261210-22">
+  <style>
+    .open-beta-note { max-width: 36rem; margin: 0 0 16px; padding: 8px 12px; border-inline-start: 3px solid var(--accent); border-radius: 4px; background: #18273a; color: #d6e0e9; font-size: .8125rem; line-height: 1.5; }
+    .open-beta-note p { margin: 0; }
+    .open-beta-note p + p { margin-top: 3px; }
+    .open-beta-note strong { margin-inline-end: 6px; color: var(--accent); }
+    .open-beta-note a { color: var(--accent); font-weight: 700; text-underline-offset: .15em; }
+    .open-beta-note a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .open-beta-note small { color: #a6b7c9; font-size: .92em; }
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -71,6 +80,10 @@
           <div class="eyebrow"><span class="line"></span> A CITY-WIDE SPACE + TIME CHALLENGE</div>
           <h1 id="welcome-title">WHERE IN LONDON? <em>WHEN IN TIME?</em></h1>
           <p>Study a real London photo and drop a pin on the map. Choose <strong>Where Only</strong> or <strong>Where + When</strong>, each with 250 handpicked photos.</p>
+          <aside class="open-beta-note" aria-labelledby="open-beta-title">
+            <p><strong id="open-beta-title">Open beta</strong> Free to play and share. No account needed to play.</p>
+            <p>Slow photo, wrong pin or year, or an idea for the game? <a href="https://github.com/jah1979/LostInLondon/issues/new" target="_blank" rel="noopener noreferrer">Contact Chronophobian on GitHub</a> <small>(public feedback; sign-in required)</small>.</p>
+          </aside>
           <div class="settings">
             <fieldset><legend>HUNTING GROUND</legend><div class="segmented" id="mode-select">
               <button class="selected" data-mode="all" type="button">GREATER LONDON</button>
