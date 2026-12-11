@@ -27,6 +27,7 @@
     #welcome { min-height: 0; flex: 1; }
     #welcome .open-beta-note { margin-bottom: 8px; }
     #welcome .settings legend { color: var(--accent); }
+    #welcome .settings > fieldset { grid-column: 1 / -1; }
 
     @media (min-width: 761px) {
       .app-shell:has(#welcome:not(.hidden)) > .footer { padding-block: 7px; }
@@ -45,12 +46,28 @@
       #welcome .welcome-body h1 { margin-block-start: 6px; }
     }
     @media (min-width: 1000px) {
-      #welcome .settings { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      #welcome .settings > fieldset { grid-column: auto; }
-      #welcome .settings > fieldset:first-child { grid-column: 1 / -1; }
+      #welcome .settings > fieldset:not(:first-child) {
+        position: relative;
+        padding-inline-start: 9.5rem;
+      }
+      #welcome .settings > fieldset:not(:first-child) legend {
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-start: 0;
+        width: max-content;
+        white-space: nowrap;
+        margin: 0;
+        transform: translateY(-50%);
+      }
+      #welcome .settings > fieldset:not(:first-child) .segmented { max-width: 32rem; }
       #welcome .settings #mode-select { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       #welcome .settings .segmented button { min-height: 36px; }
       #welcome .creator-support { display: grid; grid-template-columns: minmax(0,1fr) auto; }
+    }
+    @media (min-width: 1000px) and (max-height: 780px) {
+      #welcome .welcome-body h1 { font-size: clamp(36px, min(5.1vw, 6.1dvh), 91px); }
+      #welcome .settings { row-gap: 5px; }
+      #welcome .settings > fieldset:not(:first-child) .segmented button { min-height: 34px; }
     }
     .landing-support-space { display: none; }
     @media (min-width: 1300px) and (min-height: 820px) {
@@ -128,13 +145,13 @@
               <button data-mode="north" type="button">NORTH OF THE RIVER</button>
               <button data-mode="south" type="button">SOUTH OF THE RIVER</button>
             </div></fieldset>
-            <fieldset><legend>NUMBER OF ROUNDS</legend><div class="segmented" id="round-select">
-              <button class="selected" data-rounds="5" type="button">5 ROUNDS</button>
-              <button data-rounds="10" type="button">10 ROUNDS</button>
-            </div></fieldset>
             <fieldset><legend>GUESSING MODE</legend><div class="segmented" id="game-type-select">
               <button class="selected" data-type="place" type="button">WHERE ONLY</button>
               <button data-type="both" type="button">WHERE + WHEN</button>
+            </div></fieldset>
+            <fieldset><legend>NUMBER OF ROUNDS</legend><div class="segmented" id="round-select">
+              <button class="selected" data-rounds="5" type="button">5 ROUNDS</button>
+              <button data-rounds="10" type="button">10 ROUNDS</button>
             </div></fieldset>
             <fieldset><legend>ROUND TIMER</legend><div class="segmented" id="timer-select">
               <button class="selected" data-timer="0" type="button">NO LIMIT</button>
