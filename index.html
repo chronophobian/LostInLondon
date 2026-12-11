@@ -46,11 +46,11 @@
       #welcome .welcome-body h1 { margin-block-start: 6px; }
     }
     @media (min-width: 1000px) {
-      #welcome .settings > fieldset:not(:first-child) {
+      #welcome .settings > fieldset {
         position: relative;
         padding-inline-start: 9.5rem;
       }
-      #welcome .settings > fieldset:not(:first-child) legend {
+      #welcome .settings > fieldset legend {
         position: absolute;
         inset-block-start: 50%;
         inset-inline-start: 0;
@@ -59,15 +59,18 @@
         margin: 0;
         transform: translateY(-50%);
       }
-      #welcome .settings > fieldset:not(:first-child) .segmented { max-width: 32rem; }
-      #welcome .settings #mode-select { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      #welcome .settings > fieldset .segmented { max-width: 32rem; }
+      #welcome .settings > fieldset:first-child legend { inset-block-start: 18px; }
+      #welcome .settings #mode-select { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       #welcome .settings .segmented button { min-height: 36px; }
       #welcome .creator-support { display: grid; grid-template-columns: minmax(0,1fr) auto; }
     }
     @media (min-width: 1000px) and (max-height: 780px) {
       #welcome .welcome-body h1 { font-size: clamp(36px, min(5.1vw, 6.1dvh), 91px); }
-      #welcome .settings { row-gap: 5px; }
-      #welcome .settings > fieldset:not(:first-child) .segmented button { min-height: 34px; }
+      #welcome .welcome-body { padding-block: 6px; }
+      #welcome .settings { row-gap: 4px; }
+      #welcome .settings > fieldset .segmented button { min-height: 34px; }
+      #welcome .settings > fieldset:first-child legend { inset-block-start: 17px; }
     }
     .landing-support-space { display: none; }
     @media (min-width: 1300px) and (min-height: 820px) {
