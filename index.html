@@ -45,13 +45,10 @@
       #welcome .welcome-body h1 { margin-block-start: 6px; }
     }
     @media (min-width: 1000px) {
-      #welcome .settings > fieldset:not(:first-child) { grid-column: 2; }
-      #welcome .settings > fieldset:first-child {
-        grid-column: 1;
-        grid-row: 1 / span 3;
-        align-self: start;
-      }
-      #welcome .settings #mode-select { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #welcome .settings { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      #welcome .settings > fieldset { grid-column: auto; }
+      #welcome .settings > fieldset:first-child { grid-column: 1 / -1; }
+      #welcome .settings #mode-select { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       #welcome .settings .segmented button { min-height: 36px; }
       #welcome .creator-support { display: grid; grid-template-columns: minmax(0,1fr) auto; }
     }
