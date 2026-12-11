@@ -16,7 +16,7 @@
   <style>
     html:has(#welcome:not(.hidden)) { overscroll-behavior-y: none; }
     #welcome .setup-action #start-game { height: 49px; padding-block: 10px; }
-    #welcome { min-height: 0; flex: 1; }
+    #welcome { min-height: 0; flex: 1; } @media (min-width: 1000px) { #welcome { --landing-offset: clamp(10px, calc(18vw - 238px), 76px); overflow: clip; } #welcome .welcome-art, #welcome .welcome-body { position: relative; inset-inline-start: var(--landing-offset); } } @media (min-width: 900px) { .game-view .play-grid { grid-template-columns: minmax(0, 1fr) minmax(320px, 1.08fr); } }
     #welcome .settings legend { color: var(--accent); }
     #welcome .settings > fieldset { grid-column: 1 / -1; }
 
