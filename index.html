@@ -19,6 +19,12 @@
     #welcome { min-height: 0; flex: 1; } @media (min-width: 1000px) { #welcome { --landing-offset: clamp(10px, calc(18vw - 238px), 76px); overflow: clip; } #welcome .welcome-art, #welcome .welcome-body { position: relative; inset-inline-start: var(--landing-offset); } } @media (min-width: 900px) { .app-shell:has(#game:not(.hidden)) .topbar { height: 56px; flex: 0 0 56px; } .app-shell:has(#game:not(.hidden)) > .footer { padding-block: 6px; } .game-view { min-height: 0; padding-block: 8px; } .game-view .progress-track { padding-top: 8px; } .game-view .play-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1 1 auto; min-height: 0; max-height: none; } }
     #welcome .settings legend { color: var(--accent); }
     #welcome .settings > fieldset { grid-column: 1 / -1; }
+    #welcome .settings #difficulty-select { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #welcome #difficulty-select button { min-width: 0; padding-inline: 3px; letter-spacing: .5px; }
+    #welcome #difficulty-coverage { margin: 0; color: var(--orange); font-size: .75rem; grid-column: 1 / -1; }
+    #welcome .segmented button:disabled { opacity: .5; cursor: not-allowed; }
+    #welcome #difficulty-select button small { display: block; font-size: .88em; letter-spacing: .3px; }
+    .footer .geograph-thanks { letter-spacing: .45px; }
 
     @media (min-width: 761px) {
       .app-shell:has(#welcome:not(.hidden)) > .footer { padding-block: 7px; }
@@ -189,6 +195,11 @@
               <button class="selected" data-type="place" type="button">WHERE</button>
               <button data-type="both" type="button">WHERE + WHEN</button>
             </div></fieldset>
+            <fieldset><legend>DIFFICULTY</legend><div class="segmented" id="difficulty-select">
+              <button type="button" data-difficulty="explorer" aria-pressed="false" title="Iconic locations. Map search is off.">EXPLORER <small>EASY</small></button>
+              <button type="button" data-difficulty="adventurer" class="selected" aria-pressed="true" title="Full photo collection. Map search is on.">ADVENTURER <small>NORMAL</small></button>
+              <button type="button" data-difficulty="expert" aria-pressed="false" title="Less familiar locations. Map search is off.">EXPERT <small>HARD</small></button>
+            </div></fieldset>
             <fieldset><legend>NUMBER OF ROUNDS</legend><div class="segmented" id="round-select">
               <button class="selected" data-rounds="5" type="button">5 ROUNDS</button>
               <button data-rounds="10" type="button">10 ROUNDS</button>
@@ -197,6 +208,7 @@
               <button class="selected" data-timer="0" type="button">NO LIMIT</button>
               <button data-timer="90" type="button">90 SECONDS</button>
             </div></fieldset>
+            <p id="difficulty-coverage" role="status" hidden></p>
           </div>
           <div class="round-action setup-action">
             <div class="round-action-inner"><aside class="open-beta-note" aria-label="Open Beta"><p><strong>Open Beta</strong> Free to play and share. No account needed.</p><p>Questions or ideas? <a href="https://github.com/jah1979/LostInLondon/issues/new" target="_blank" rel="noopener noreferrer">Contact Chronophobian</a> <small>(public; GitHub sign-in required)</small>.</p></aside>
@@ -285,7 +297,7 @@
         </div>
       </section>
     </main>
-    <footer class="footer"><span>GEO-TAGGED PHOTOS + DATES: <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">WIKIMEDIA COMMONS</a> · MAP AND TUBE DATA: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OPENSTREETMAP CONTRIBUTORS</a> · ADDITIONAL RIVER DATA: <a href="https://www.ordnancesurvey.co.uk/products/os-open-map-local" target="_blank" rel="noopener noreferrer">OS OPENMAP–LOCAL</a> · CONTAINS OS DATA © CROWN COPYRIGHT AND DATABASE RIGHT 2026 (<a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener noreferrer">OGL v3</a>) · BETA 0.22</span></footer>
+    <footer class="footer"><span>GEO-TAGGED PHOTOS + DATES: <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">WIKIMEDIA COMMONS</a> · MAP AND TUBE DATA: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OPENSTREETMAP CONTRIBUTORS</a> · ADDITIONAL RIVER DATA: <a href="https://www.ordnancesurvey.co.uk/products/os-open-map-local" target="_blank" rel="noopener noreferrer">OS OPENMAP–LOCAL</a> · CONTAINS OS DATA © CROWN COPYRIGHT AND DATABASE RIGHT 2026 (<a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener noreferrer">OGL v3</a>) · <span class="geograph-thanks">With thanks to <a href="https://www.geograph.org.uk/" target="_blank" rel="noopener noreferrer">Geograph Britain and Ireland</a> and its contributing photographers for helping document Britain's geography and history.</span> · BETA 0.23</span></footer>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
   <script>
@@ -315,6 +327,7 @@
   <script src="photo-catalog.js?v=20261030-16"></script>
   <script src="reviewed-photos.js?v=20261210-20"></script>
   <script src="dated-photos.js?v=20261210-19"></script>
-  <script src="app.js?v=20261211-thames"></script>
+  <script src="difficulty-photos.js?v=0.23"></script>
+  <script src="app.js?v=0.23"></script>
 </body>
 </html>

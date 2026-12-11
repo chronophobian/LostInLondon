@@ -74,7 +74,8 @@
 
   const IGNORED_TITLES = /(?:\.svg$|diagram|floor.?plan|location.?map|coat of arms|icon|logo|map of|screenshot|poster|advertis|infographic|route map|blue plaque closeup)/i;
 
-  const settings = {area:'all', type:'place', rounds:5, timer:0};
+  const settings = {area:'all', type:'place', difficulty:'adventurer', rounds:5, timer:0};
+  const DIFFICULTY_NAMES = {explorer:'Explorer', adventurer:'Adventurer', expert:'Expert'};
   let roundIndex = 0, points = 0, photo = null, guess = null;
   let map = null, resultMap = null, guessMarker = null, loading = false;
   let yearValue = MAX_YEAR, timerInterval = null, deadline = 0, runToken = 0;
@@ -242,14 +243,19 @@
     const wrapper = $(id);
     wrapper.addEventListener('click', e => {
       const button = e.target.closest('button[data-' + valueFromButton + ']');
-      if (!button || !wrapper.contains(button)) return;
-      $all('#' + id + ' button').forEach(b => b.classList.toggle('selected', b === button));
+      if (!button || button.disabled || !wrapper.contains(button)) return;
+      $all('#' + id + ' button').forEach(b => {
+        b.classList.toggle('selected', b === button);
+        if (b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', String(b === button));
+      });
       const value = button.dataset[valueFromButton];
       settings[key] = key === 'rounds' || key === 'timer' ? Number(value) : value;
+      if (key === 'area' || key === 'type' || key === 'difficulty') refreshRoundOptions();
     });
   }
   segment('mode-select', 'area', 'mode');
   segment('game-type-select', 'type', 'type');
+  segment('difficulty-select', 'difficulty', 'difficulty');
   segment('round-select', 'rounds', 'rounds');
   segment('timer-select', 'timer', 'timer');
 
@@ -515,12 +521,45 @@
     });
   }
 
+  // A photo's file identity is independent of its catalogue row and preview URL.
+  const photoKey = item => (item.original || item.source || item.url).split(/[?#]/, 1)[0];
+
+  function eligibleReviewedPhotos() {
+    const dated = settings.type === 'both';
+    const tier = settings.difficulty;
+    const ids = window.LONDON_DIFFICULTY?.[dated ? 'dated' : 'where'];
+    const seenIds = new Set(), seenFiles = new Set();
+    return (dated ? datedPhotos : reviewedPhotos).filter(item => {
+      const key = photoKey(item);
+      if (seenIds.has(item.id) || seenFiles.has(key) ||
+          !inPlayArea(item.lat,item.lon,true) ||
+          (dated && !(Number.isInteger(item.year) && item.year >= MIN_YEAR && item.year <= MAX_YEAR))) return false;
+      // On Where + When, both axes must have been explicitly curated for this tier.
+      if (tier !== 'adventurer' && (!ids?.location[tier]?.has(item.id) ||
+          (dated && !ids.date[tier]?.has(item.id)))) return false;
+      seenIds.add(item.id);
+      seenFiles.add(key);
+      return true;
+    });
+  }
+
+  function refreshRoundOptions() {
+    const count = eligibleReviewedPhotos().length;
+    const roundButtons = $all('#round-select button');
+    for (const button of roundButtons) button.disabled = Number(button.dataset.rounds) > count;
+    const chosen = roundButtons.find(button => !button.disabled && Number(button.dataset.rounds) === settings.rounds)
+      || roundButtons.find(button => !button.disabled);
+    if (chosen) settings.rounds = Number(chosen.dataset.rounds);
+    for (const button of roundButtons) button.classList.toggle('selected', button === chosen);
+    $('start-game').disabled = !chosen;
+    const note = $('difficulty-coverage');
+    note.textContent = count < 5 ? `Only ${count} eligible photos here. Choose another area, mode or difficulty.` :
+      count < 10 ? `${count} eligible photos here. Only 5-round games are available for this selection.` : '';
+    note.hidden = count >= 10;
+  }
+
   async function reviewedReadyPhoto(token) {
-    const pool = settings.type === 'both' ? datedPhotos : reviewedPhotos;
-    const eligible = pool.filter(item =>
-      (settings.type !== 'both' || Number.isInteger(item.year) &&
-        item.year >= MIN_YEAR && item.year <= MAX_YEAR) &&
-      !usedPhotos.has(item.id) && inPlayArea(item.lat,item.lon,true));
+    const eligible = eligibleReviewedPhotos().filter(item => !usedPhotos.has(item.id));
     const spaced = item => !recentPhotos.slice(0,5).some(previous =>
       haversine(item.lat,item.lon,previous.lat,previous.lon) < 0.6);
     // Never repeat within one game. Across games, use unseen scenes first
@@ -1138,6 +1177,9 @@
     $('panel-foot').textContent = settings.type === 'both' ? 'The year is checked against the original photo date.' : 'Zoom in for a more precise location guess.';
     updateYear(MAX_YEAR);
     cancelAreaLookup();
+    const allowSearch = settings.difficulty === 'adventurer';
+    areaSearchBox.classList.toggle('hidden', !allowSearch);
+    areaSearch.disabled = !allowSearch;
     areaSearch.value = '';
     areaClear.hidden = true;
     areaCredit.hidden = true;
@@ -1155,6 +1197,8 @@
   }
 
   function beginGame() {
+    refreshRoundOptions();
+    if ($('start-game').disabled) return;
     if ((settings.area === 'north' || settings.area === 'south') && !hasThamesGeometry) {
       toast('RIVER MAP DATA DID NOT LOAD — PLEASE REFRESH');
       return;
@@ -1253,7 +1297,8 @@
     $('finish-desc').textContent = `${settings.rounds} London photo${settings.rounds===1?'':'s'} explored · ${settings.type==='both'?'Locations and years guessed':'Locations guessed'}`;
     $('final-points').textContent = formatNumber(points);
     $('final-max').textContent = '/ '+formatNumber(total)+' PTS';
-    const key = `lost-in-london-best-${settings.area}-${settings.type}-${settings.rounds}`;
+    const suffix = settings.difficulty === 'adventurer' ? '' : '-' + settings.difficulty;
+    const key = `lost-in-london-best-${settings.area}-${settings.type}-${settings.rounds}${suffix}`;
     let best = 0;
     try {
       best = Number(localStorage.getItem(key)||0);
@@ -1394,8 +1439,9 @@
       return;
     }
     const link = location.href.split('#')[0].split('?')[0];
+    const difficulty = settings.difficulty === 'adventurer' ? '' : ' (' + DIFFICULTY_NAMES[settings.difficulty] + ')';
     const text = includeScore
-      ? `I scored ${formatNumber(points)} / ${formatNumber(settings.rounds*roundMax())} in LOST IN LONDON — guess where AND when each London photo was taken. Can you beat me?`
+      ? `I scored ${formatNumber(points)} / ${formatNumber(settings.rounds*roundMax())} in LOST IN LONDON${difficulty} — guess where AND when each London photo was taken. Can you beat me?`
       : 'Try LOST IN LONDON! Guess the location and year of real London photos. Free, no login.';
     if (navigator.share) {
       try { await navigator.share({title:'Lost in London',text,url:link}); return; }
@@ -1419,8 +1465,10 @@
   $('header-share').addEventListener('click',()=>share(false));
   $('share-result').addEventListener('click',()=>share(true));
 
+  refreshRoundOptions();
+
   // Simple sanity checks in the browser console when developing locally.
   if (new URLSearchParams(location.search).has('debug')) {
-    window.LondonGameDebug = {haversine,creationYear,pointInPolygon,inPlayArea};
+    window.LondonGameDebug = {haversine,creationYear,pointInPolygon,inPlayArea,eligibleReviewedPhotos};
   }
 })();
