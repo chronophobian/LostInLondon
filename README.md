@@ -2,7 +2,7 @@
 
 A free, mobile-friendly London-only photo-geography game, inspired by location guessing and the date-estimation mechanic in TimeGuessr. It works as a **static website** — no database, API key or player account required.
 
-Live game: [Lost in London](https://chronophobian.github.io/LostInLondon/) · **Beta 0.23**
+Live game: [Lost in London](https://chronophobian.github.io/LostInLondon/) · **Beta 0.24**
 
 ## Play
 
@@ -25,18 +25,18 @@ Each location guess can earn up to **5,000 points**. In Where + When mode, the y
 
 Location and date are assessed separately by reviewing the images and their source context. A dated photo qualifies for Explorer or Expert only when both assessments match that tier. A location can be immediately recognisable without giving away its year. These are editorial judgements, not player-calibrated ratings.
 
-Distinct eligible photos at Beta 0.23 (the area columns overlap):
+| Difficulty | Mode | Greater London | Inner London | North of the River | South of the River | Outer London* |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Explorer | Where | 52 → **108** | 20 → **31** | 33 → **66** | 19 → **42** | 32 → **77** |
+| Explorer | Where + When | 46 → **107** | 31 → **56** | 33 → **73** | 13 → **34** | 15 → **51** |
+| Adventurer | Where | 250 → **289** | 63 → **78** | 164 → **184** | 85 → **104** | 187 → **211** |
+| Adventurer | Where + When | 250 → **307** | 100 → **118** | 174 → **204** | 76 → **103** | 150 → **189** |
+| Expert | Where | 49 → **105** | 15 → **31** | 33 → **63** | 16 → **42** | 34 → **74** |
+| Expert | Where + When | 80 → **103** | 36 → **39** | 65 → **70** | 15 → **33** | 44 → **64** |
 
-| Difficulty | Mode | Greater London | Inner London | North of the River | South of the River |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Explorer | Where | 52 | 20 | 33 | 19 |
-| Explorer | Where + When | 46 | 31 | 33 | 13 |
-| Adventurer | Where | 250 | 63 | 164 | 85 |
-| Adventurer | Where + When | 250 | 100 | 174 | 76 |
-| Expert | Where | 49 | 15 | 33 | 16 |
-| Expert | Where + When | 80 | 36 | 65 | 15 |
+*Outer London is descriptive only; it is not a selectable fifth hunting ground. For the borough-by-borough audit, source register, licence distribution and rejected examples, see [the Beta 0.24 catalogue review](CATALOGUE.md).
 
-All selections currently support both 5 and 10 rounds. The smallest pool is Explorer / Where + When / South of the River (13): expect it to recur sooner between games. If a future catalogue has fewer than 10 clues, the setup explains why only five rounds are offered; below five, play is unavailable for that selection. The game never fills shortfalls from another area or tier. No photos were removed from the Adventurer catalogues.
+All 24 game/mode/tier combinations support both 5 and 10 rounds. The game never fills shortfalls from another area or tier: if a future pool has fewer than 10 clues, setup explains why only five rounds are offered; below five, play is unavailable. Adventurer remains the full pool. No existing catalogue entries were removed.
 
 The ID overlays are in `difficulty-photos.js`. Use Chrome/Firefox dev tools at `/?debug` (or add `?debug` to the Pages URL); after choosing an area, mode and difficulty, `LondonGameDebug.eligibleReviewedPhotos().length` shows the live eligible count. To regression-test, play both modes for each tier and region, check that the photo source doesn't repeat, and compare exact-location/year scores to the unchanged 5,000-point scale per answer. Verify map pan/zoom, search on Adventurer only, and keyboard access to the settings.
 
@@ -64,8 +64,8 @@ Then visit http://localhost:8000.
 
 ## Where the photographs come from
 
-- **Where (default):** 250 individually reviewed photographs from all 32 boroughs and the City of London. `reviewed-photos.js` records each Commons source, photographer, licence and answer pin in WGS 84 (EPSG:4326). Pins may represent the photographed landmark, camera position, or a source geotag whose type was not specified. Rounds draw from this list only, respect the selected area, and do not repeat within a game. Images are loaded from Wikimedia Commons as needed, with the original as a fallback if the preview fails. The curated list is not replaced by the weekly catalogue refresh.
-- **Where + When:** 250 individually reviewed location-and-year clues, including 50 additional archive photographs from 1897–1991. The curated list in `dated-photos.js` records the source’s explicit original capture date/year, never the upload/submission timestamp. Conflicting dates are excluded. One archive labels its traffic photograph “circa 1927”; the reveal shows that uncertainty and guesses within one year receive full year points. See the source link on each round for evidence. The same selection, image-loading and region rules as Where apply.
+- **Where (default):** 289 individually reviewed photographs from all 32 boroughs and the City of London. `reviewed-photos.js` records each Commons source, photographer, licence and answer pin in WGS 84 (EPSG:4326). Pins may represent the photographed landmark, camera position, or a source geotag whose type was not specified. Rounds draw from this list only, respect the selected area, and do not repeat within a game. Images are loaded from Wikimedia Commons as needed, with the original as a fallback if the preview fails. The curated list is not replaced by the weekly catalogue refresh.
+- **Where + When:** 307 individually reviewed location-and-year clues, including 50 additional archive photographs from 1897–1991. The curated list in `dated-photos.js` records the source’s explicit original capture date/year, never the upload/submission timestamp. Conflicting dates are excluded. One archive labels its traffic photograph “circa 1927”; the reveal shows that uncertainty and guesses within one year receive full year points. See the source link on each round for evidence. The same selection, image-loading and region rules as Where apply.
 - **Credits and licences:** Each loaded photo includes the creator attribution, a link to its Commons file page and, when supplied, its licence. Please keep this credit line visible when modifying the game.
 - With thanks to [Geograph Britain and Ireland](https://www.geograph.org.uk/) and its contributing photographers for helping document Britain's geography and history. This acknowledgement is separate from individual photo credits and is not an endorsement.
 - **OpenStreetMap:** Maps are rendered with Leaflet and OpenStreetMap data/tiles and retain the required copyright credit.
@@ -79,7 +79,7 @@ Then visit http://localhost:8000.
 - **Map-area search:** An offline shortlist of boroughs and well-known neighbourhoods appears as you type. To find less familiar places and landmarks, the user can explicitly select **Search all London**. This sends that one query to [Photon](https://photon.komoot.io/) (using OpenStreetMap geocoding data) and returns London-bounded point results. The lookup is not automatic autocomplete; results are cached in memory for the session, and the search can fail if the public demo server is busy. Photon permits modest use but does not guarantee availability; high traffic needs a dedicated instance or paid provider. Search query text is shared with that external service only when the user selects the option. Selecting a result moves the map without placing a guess pin. OSM place data has [Open Database Licence](https://www.openstreetmap.org/copyright) obligations; attribution is displayed beside online search results.
 
 - This is a **photo-guessing game**, not navigable Google Street View. You can zoom/pan each photograph; you cannot walk around the street. Google Street View integration would require additional implementation, credentials and terms review.
-- London filtering is based on an **approximate Greater London outline**, not authoritative borough boundaries. The inner-London option uses a 7 km radius rather than exact fare zones.
+- Curated pins are checked against London borough polygons. The legacy discovery code uses an approximate Greater London outline. The inner-London option uses a 7 km radius rather than exact fare zones.
 - Commons photo coordinates, captions and dates are community-supplied and may occasionally be imperfect. The date recorded for a scanned historical photograph may not reflect the shutter date. This is an exploratory game, not a certified historic GIS dataset.
 - Both modes use their curated lists. Photos still load from Commons and may fail on slow or restricted networks; use **Try another location** to retry.
 - The share button copies your **website link** or invokes your device's share sheet. Players receive random rounds, not the same seeded/daily challenge. Scores are local to each browser, not posted to a leaderboard.
