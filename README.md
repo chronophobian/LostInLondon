@@ -2,7 +2,7 @@
 
 A free, mobile-friendly London-only photo-geography game, inspired by location guessing and the date-estimation mechanic in TimeGuessr. It works as a **static website** — no database, API key or player account required.
 
-Live game: [Lost in London](https://chronophobian.github.io/LostInLondon/) · **Beta 0.24**
+Live game: [Lost in London](https://chronophobian.github.io/LostInLondon/) · **Beta 0.25**
 
 ## Play
 
@@ -82,7 +82,7 @@ Then visit http://localhost:8000.
 - Curated pins are checked against London borough polygons. The legacy discovery code uses an approximate Greater London outline. The inner-London option uses a 7 km radius rather than exact fare zones.
 - Commons photo coordinates, captions and dates are community-supplied and may occasionally be imperfect. The date recorded for a scanned historical photograph may not reflect the shutter date. This is an exploratory game, not a certified historic GIS dataset.
 - Both modes use their curated lists. Photos still load from Commons and may fail on slow or restricted networks; use **Try another location** to retry.
-- The share button copies your **website link** or invokes your device's share sheet. Players receive random rounds, not the same seeded/daily challenge. Scores are local to each browser, not posted to a leaderboard.
+- **Share Game** shares the canonical game link. **Share Your Score** includes your points, maximum, mode, difficulty and the link. **Copy Score** stays available on the results screen, even when native sharing is supported. Players receive random rounds, not the same seeded/daily challenge. Scores are local to each browser, not posted to a leaderboard.
 - This is a small personal/demo site. Before high-traffic promotion, review the Wikimedia Commons API etiquette/terms and [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/) and consider a dedicated map tile provider.
 
 
@@ -140,3 +140,31 @@ This static site is published with GitHub Pages from the root of the `main` bran
 The decorative Greater London outline was simplified from Ordnance Survey Boundary-Line geometry distributed in [utisz/compound-cities](https://github.com/utisz/compound-cities/blob/master/greater-london.geo.json), under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Contains Ordnance Survey data © Crown copyright and database right. The landing-page Thames artwork and Tube-inspired lines are illustrative, not official GIS layers or official Transport for London route maps.
 
 **Game-mode river source:** Coordinates in thames-geometry.js derive from Ordnance Survey OS Open Rivers data, © Crown copyright and database right 2026, used under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). [Ordnance Survey](https://www.ordnancesurvey.co.uk/products/os-open-rivers) describes the product as a generalised watercourse centreline. The extraction script and GitHub Actions workflow periodically regenerate a local copy, so gameplay requires no external river API.
+
+
+## Beta 0.25: sharing and preview compatibility
+
+The public URL is always <https://chronophobian.github.io/LostInLondon/>, including when played from a cached link, a fork or a development copy. **Share Game** uses a native URL payload. **Share Your Score** uses one plain-text payload (including the link once), so the browser doesn't have to merge separate score and URL fields. For example:
+
+> I scored 36,210 / 50,000 in Lost in London (Where + When · Adventurer). Can you beat me?<br>
+> https://chronophobian.github.io/LostInLondon/
+
+When native sharing isn't available, the button copies the payload. If clipboard access is denied, it opens a focused, selectable field with the full message. A native share failure also opens that field with a new Copy click: [the Web Share API](https://www.w3.org/TR/web-share/#share-method) consumes the original click's transient activation. Closing the native sheet is quiet. The API also reports `AbortError` when it finds no targets, so the game cannot distinguish that from cancellation; **Copy Score** remains available in both cases. The game doesn't track or confirm an external send.
+
+### Browser and receiving-app assessment
+
+| Environment | Expected path when supported; not a device test |
+|---|---|
+| Android Chrome, Samsung Internet, Firefox Android | Native share with an installed, eligible target; otherwise clipboard/manual copy. Android receiving apps may get both link and score as plain text. |
+| iPhone/iPad Safari | Native share with eligible extensions; clipboard access requires a direct tap. |
+| Windows Chrome and Edge | Native share where enabled and the OS supplies a target; clipboard/manual path otherwise. |
+| macOS Safari, current Chrome and Edge | Native share where the browser and OS expose it; clipboard/manual path otherwise. |
+| Desktop Firefox, embedded browsers or restricted contexts | Clipboard or selectable text is the dependable fallback if Web Share isn't exposed. |
+
+See [MDN browser compatibility data](https://github.com/mdn/browser-compat-data/blob/main/api/Navigator.json), [WebKit clipboard guidance](https://webkit.org/blog/10855/async-clipboard-api/) and [Chrome's Android share target notes](https://developer.chrome.com/docs/capabilities/web-apis/web-share-target). Share targets and preview rendering are controlled by the receiving apps. WhatsApp, Messenger, Telegram, Discord, email and SMS may offer a compose draft where the platform exposes them; confirm text and link there, or paste from **Copy Score**. Facebook, X and Reddit can apply their own rules about prefilled copy and link previews, and may only offer a link, a preview or no target at all. If the native route drops the score, paste it into the app's own composer. No platform-specific target is called by the game. Native OS sheets and these receiving apps were not verified on physical devices in this release.
+
+The static page includes canonical, Open Graph and X large-card metadata, along with a 1200 × 630 PNG made from the existing landing artwork (Tube and Thames map attribution on the card and in the footer). Apps can cache previews; a correct published image and tags do not prove that any one app has refreshed its cache.
+
+### Re-run browser checks
+
+`share.test.cjs` exercises the real game in Playwright with the real Leaflet library and substituted network images. Install Playwright in a separate development workspace or locally without saving it as a project dependency, install its browsers, then run `node share.test.cjs`, `BROWSER=firefox node share.test.cjs` and `BROWSER=webkit node share.test.cjs`. Chromium runs all 12 mode/difficulty/round-count combinations; other engines default to three smoke games. Set `FULL_MATRIX=1` for the full matrix in those engines. `LEAFLET_JS` can point to a locally downloaded Leaflet 1.9.4 JS file. These tests check the app paths and payloads, including simulated native success/cancel/failure, unsupported sharing, clipboard denial, full-text selection and dismissal. Profiles are browser viewports, not physical phones or native receiving apps.

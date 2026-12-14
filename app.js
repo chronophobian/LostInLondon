@@ -1433,23 +1433,70 @@
     zoom(factor,evt.clientX,evt.clientY);
   },{passive:false});
 
-  async function share(includeScore) {
-    if (location.protocol === 'file:') {
-      toast('PUBLISH TO GITHUB PAGES BEFORE SHARING A PUBLIC LINK');
+  const PUBLIC_GAME_URL = 'https://chronophobian.github.io/LostInLondon/';
+
+  function shareDetails(includeScore) {
+    if (!includeScore) return {message: PUBLIC_GAME_URL, nativeData: {url: PUBLIC_GAME_URL}};
+    const mode = settings.type === 'both' ? 'Where + When' : 'Where';
+    const difficulty = DIFFICULTY_NAMES[settings.difficulty];
+    const score = formatNumber(points);
+    const maximum = formatNumber(settings.rounds * roundMax());
+    const message = `I scored ${score} / ${maximum} in Lost in London (${mode} · ${difficulty}). Can you beat me?\n${PUBLIC_GAME_URL}`;
+    // A single text item keeps the score and link together across share targets.
+    return {message, nativeData: {text: message}};
+  }
+
+  const shareDialog = $('share-copy-dialog');
+  const shareField = $('share-copy-text');
+  let shareInProgress = false;
+
+  function showShareCopy(message, clipboardFailed) {
+    if (typeof shareDialog.showModal !== 'function') {
+      window.prompt('Copy this to share:', message);
       return;
     }
-    const link = location.href.split('#')[0].split('?')[0];
-    const difficulty = settings.difficulty === 'adventurer' ? '' : ' (' + DIFFICULTY_NAMES[settings.difficulty] + ')';
-    const text = includeScore
-      ? `I scored ${formatNumber(points)} / ${formatNumber(settings.rounds*roundMax())} in LOST IN LONDON${difficulty} — guess where AND when each London photo was taken. Can you beat me?`
-      : 'Try LOST IN LONDON! Guess the location and year of real London photos. Free, no login.';
-    if (navigator.share) {
-      try { await navigator.share({title:'Lost in London',text,url:link}); return; }
-      catch (e) { if (e.name==='AbortError') return; }
+    shareField.value = message;
+    $('share-copy-help').textContent = clipboardFailed
+      ? 'Automatic copy wasn’t available. Copy the selected text and paste it into your app.'
+      : 'Your device couldn’t open sharing. Copy the message below and paste it into your app.';
+    if (!shareDialog.open) shareDialog.showModal();
+    shareField.focus();
+    shareField.select();
+  }
+
+  async function copyShare(message, success) {
+    try {
+      await navigator.clipboard.writeText(message);
+    } catch {
+      showShareCopy(message, true);
+      return;
     }
-    const toCopy = text+' '+link;
-    try {await navigator.clipboard.writeText(toCopy);toast('LINK COPIED — SEND IT TO YOUR MATES!');}
-    catch {window.prompt('Copy this link to share the game:',link);}
+    if (shareDialog.open) shareDialog.close();
+    toast(success);
+  }
+
+  async function share(includeScore) {
+    if (shareInProgress) return;
+    const {message, nativeData} = shareDetails(includeScore);
+    let canShare = typeof navigator.share === 'function';
+    if (canShare && typeof navigator.canShare === 'function') {
+      try { canShare = navigator.canShare(nativeData); }
+      catch { canShare = false; }
+    }
+    if (!canShare) {
+      await copyShare(message, includeScore ? 'Score copied' : 'Game link copied');
+      return;
+    }
+    shareInProgress = true;
+    try {
+      await navigator.share(nativeData);
+    } catch (error) {
+      // AbortError is also used when the device has no available share targets.
+      // Native share consumes click activation. Let Copy use a fresh click.
+      if (error?.name !== 'AbortError') showShareCopy(message, false);
+    } finally {
+      shareInProgress = false;
+    }
   }
 
   $('start-game').addEventListener('click', beginGame);
@@ -1464,6 +1511,8 @@
   $('play-again').addEventListener('click',()=>{setView('welcome');});
   $('header-share').addEventListener('click',()=>share(false));
   $('share-result').addEventListener('click',()=>share(true));
+  $('copy-score').addEventListener('click',()=>copyShare(shareDetails(true).message, 'Score copied'));
+  $('copy-share-text').addEventListener('click',()=>copyShare(shareField.value, 'Copied'));
 
   refreshRoundOptions();
 

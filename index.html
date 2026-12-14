@@ -4,15 +4,29 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0a111c">
-  <meta name="description" content="Lost in London: a free London-only photo game. Guess where and when the picture was taken.">
-  <meta property="og:title" content="Lost in London — The London location guessing game">
-  <meta property="og:description" content="Guess the London location and the year from real photographs. Challenge your mates.">
+  <meta name="description" content="Guess where real London photos were taken, or try guessing the year too. Free to play, no account needed.">
+  <link rel="canonical" href="https://chronophobian.github.io/LostInLondon/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lost in London">
+  <meta property="og:title" content="Lost in London">
+  <meta property="og:description" content="Guess where real London photos were taken, or try guessing the year too. Free to play, no account needed.">
+  <meta property="og:url" content="https://chronophobian.github.io/LostInLondon/">
+  <meta property="og:image" content="https://chronophobian.github.io/LostInLondon/share-card.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Lost in London game title beside a stylised London Tube map and red question-mark pin.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Lost in London">
+  <meta name="twitter:description" content="Guess where real London photos were taken, or try guessing the year too. Free to play, no account needed.">
+  <meta name="twitter:image" content="https://chronophobian.github.io/LostInLondon/share-card.png">
+  <meta name="twitter:image:alt" content="Lost in London game title beside a stylised London Tube map and red question-mark pin.">
   <title>LOST IN LONDON — Guess the place and time</title>
   <link rel="preconnect" href="https://tile.openstreetmap.fr">
   <link rel="preconnect" href="https://commons.wikimedia.org" crossorigin>
   <link rel="preconnect" href="https://upload.wikimedia.org">
   <link rel="stylesheet" href="vendor/leaflet.css?v=1.9.4">
-  <link rel="stylesheet" href="styles.css?v=20261211-rings">
+  <link rel="stylesheet" href="styles.css?v=0.25">
   <style>
     html:has(#welcome:not(.hidden)) { overscroll-behavior-y: none; }
     #welcome .setup-action #start-game { height: 49px; padding-block: 10px; }
@@ -292,12 +306,21 @@
         <div class="finish-detail"><div class="eyebrow"><span class="line"></span> EXPLORATION COMPLETE</div><div class="finish-symbol">◎</div><h1 id="finish-title">LONDON <em>LEGEND.</em></h1><p id="finish-desc">You've wandered all across the capital.</p><div class="final-score-label">YOUR FINAL SCORE</div><div class="final-score"><b id="final-points">21,800</b><span id="final-max">/ 25,000 PTS</span></div><p class="best-score" id="best-score"></p><div class="finish-note">CHALLENGE YOUR MATES. NO LOGIN, NO NONSENSE. REAL PHOTOS OF LONDON.</div></div>
         <div class="round-action finish-action">
           <div class="round-action-inner"><aside class="open-beta-note" aria-label="Open Beta"><p><strong>Open Beta</strong> Free to play and share. No account needed.</p><p>Questions or ideas? <a href="https://github.com/jah1979/LostInLondon/issues/new" target="_blank" rel="noopener noreferrer">Contact Chronophobian</a> <small>(public; GitHub sign-in required)</small>.</p></aside>
-            <div class="finish-actions round-controls"><button id="play-again" class="button button-main" type="button">PLAY AGAIN <span>↻</span></button><button id="share-result" class="button button-outline" type="button">SHARE YOUR SCORE ↗</button></div>
+            <div class="finish-actions round-controls"><button id="play-again" class="button button-main" type="button">PLAY AGAIN <span>↻</span></button><button id="share-result" class="button button-outline" type="button">SHARE YOUR SCORE ↗</button><button id="copy-score" class="button button-outline" type="button">COPY SCORE</button></div>
           </div>
         </div>
       </section>
     </main>
-    <footer class="footer"><span>GEO-TAGGED PHOTOS + DATES: <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">WIKIMEDIA COMMONS</a> · MAP AND TUBE DATA: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OPENSTREETMAP CONTRIBUTORS</a> · ADDITIONAL RIVER DATA: <a href="https://www.ordnancesurvey.co.uk/products/os-open-map-local" target="_blank" rel="noopener noreferrer">OS OPENMAP–LOCAL</a> · CONTAINS OS DATA © CROWN COPYRIGHT AND DATABASE RIGHT 2026 (<a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener noreferrer">OGL v3</a>) · <span class="geograph-thanks">With thanks to <a href="https://www.geograph.org.uk/" target="_blank" rel="noopener noreferrer">Geograph Britain and Ireland</a> and its contributing photographers for helping document Britain's geography and history.</span> · BETA 0.24</span></footer>
+    <footer class="footer"><span>GEO-TAGGED PHOTOS + DATES: <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">WIKIMEDIA COMMONS</a> · MAP AND TUBE DATA: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OPENSTREETMAP CONTRIBUTORS</a> · ADDITIONAL RIVER DATA: <a href="https://www.ordnancesurvey.co.uk/products/os-open-map-local" target="_blank" rel="noopener noreferrer">OS OPENMAP–LOCAL</a> · CONTAINS OS DATA © CROWN COPYRIGHT AND DATABASE RIGHT 2026 (<a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener noreferrer">OGL v3</a>) · <span class="geograph-thanks">With thanks to <a href="https://www.geograph.org.uk/" target="_blank" rel="noopener noreferrer">Geograph Britain and Ireland</a> and its contributing photographers for helping document Britain's geography and history.</span> · BETA 0.25</span></footer>
+    <dialog id="share-copy-dialog" aria-labelledby="share-copy-title" aria-describedby="share-copy-help">
+      <h2 id="share-copy-title">Copy to share</h2>
+      <p id="share-copy-help"></p>
+      <textarea id="share-copy-text" aria-label="Message to share" readonly rows="5"></textarea>
+      <form method="dialog">
+        <button type="button" id="copy-share-text" class="button button-main">Copy</button>
+        <button type="submit" class="button button-outline">Close</button>
+      </form>
+    </dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
   <script>
@@ -328,6 +351,6 @@
   <script src="reviewed-photos.js?v=0.24"></script>
   <script src="dated-photos.js?v=0.24"></script>
   <script src="difficulty-photos.js?v=0.24"></script>
-  <script src="app.js?v=0.23"></script>
+  <script src="app.js?v=0.25"></script>
 </body>
 </html>
