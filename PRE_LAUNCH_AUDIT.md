@@ -1,17 +1,37 @@
 # Lost in London: open beta pre-launch audit
 
-**14 December 2026 · Recommendation: NO GO for wider promotion yet.** Continue small, invited beta testing while the two High risks below are resolved. This audit is a release-readiness check, not a legal clearance, load test, or accessibility certification.
+**14 December 2026 · Recommendation: NO GO for wider promotion yet.** Continue small, invited beta testing. Beta 0.27 resolves the Cockspur Street gate by exclusion; a sustainable basemap remains the promotion blocker. This audit is a release-readiness check, not a legal clearance, load test, or accessibility certification.
 
 - **Audited release:** [Beta 0.25, main at 5a18ebe](https://github.com/chronophobian/LostInLondon/commit/5a18ebe7dbf01032bf27471b775a0a767551c51a), with the live GitHub Pages HTML matched to that revision.
 - **Freeze patch:** Beta 0.26 is the companion change set to this file. It fixes confirmed credit, keyboard, selection-state and documentation issues. No photo added, excluded or substituted; no scoring-pin, year, tolerance, difficulty, share payload, tile-provider or storage-key changes. Four dated records have corrected pin-type labels only. One copied Wikimedia UTM query string was removed from the Crystal Palace asset URL; the same original file remains. The old `jah1979` game is untouched.
 - **Public entry:** [Lost in London](https://chronophobian.github.io/LostInLondon/). Links below distinguish the game, this audit and source metadata.
+
+## Beta 0.27 freeze update
+
+- **Decision: NO GO for wider promotion; continue invited testing.** Cockspur Street (Commons #44969428) has been excluded, not replaced. The archive credit and circa date are preserved in the [excluded-photo register](excluded-photos.json), which no game code loads. The licence tag did not resolve authority over the original work or scan. No finding of infringement is made.
+- Where never included the image. It was removed from the Where + When catalogue, both dated Explorer classification axes and the active credit overlay. Adventurer automatically loses the entry because it draws from the full active catalogue. Expert had no membership. The old `jah1979` copy remains untouched.
+- Current totals: **522 distinct photographs, 595 mode entries** (289 Where, 306 Where + When; 73 shared). The earlier source ledgers and testing narrative below are the Beta 0.25/0.26 baseline, not additional playable records.
+
+| Mode | Difficulty | Greater | Inner | North | South | Outer (report only) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Where | Explorer | 108 | 31 | 66 | 42 | 77 |
+| Where | Adventurer | 289 | 78 | 184 | 104 | 211 |
+| Where | Expert | 105 | 31 | 63 | 42 | 74 |
+| Where + When | Explorer | 107 → 106 | 56 → 55 | 73 → 72 | 34 | 51 |
+| Where + When | Adventurer | 307 → 306 | 118 → 117 | 204 → 203 | 103 | 189 |
+| Where + When | Expert | 103 | 39 | 70 | 33 | 64 |
+
+Coverage stays at all 33 authorities in every mode/tier. Dated Westminster retains 13 Explorer, 22 Adventurer and 6 Expert photos. All established targets remain met: at least 100 Greater London and 30 per playable filtered area per tier/mode; the smallest pool is 31. All 24 area/mode/tier combinations still support five and ten rounds.
+
+- **Regression:** 96 Chromium UI configurations, 720 completed rounds and 48 simulated-clock expiries. Fixture photos/tiles keep the test off public tile servers. Verified pool membership, no repeated clue in a game, credits, scoring, share payloads, personal-best key preservation, and restart/reload behaviour. The gameplay JavaScript, privacy notice and CSS were not changed. This is not physical-device/share-target or production map reliability evidence.
+- **Outstanding:** See the [basemap feasibility assessment](BASEMAP_FEASIBILITY.md). No production map change, subscription, spending, credential exposure or volunteer tile load test. Approve a private/nonproduction pilot first; a production switch is a separate decision.
 
 ## Findings and release gates
 
 | Severity | Finding and evidence | Action / status |
 | --- | --- | --- |
 | **Critical** | None verified. This is not an assurance of absolute safety or rights clearance. | No Critical finding is open. |
-| **High · promotion gate** | [Cockspur Street, Commons #44969428](https://commons.wikimedia.org/wiki/File:Cockspur_Street_(16248229278).jpg): Commons credits Bedford Lemere & Co, names a separate archive image, and reviewers verified [a Flickr upload by Leonard Bentley](https://www.flickr.com/photos/31363949@N02/16248229278/). The upload tag does not establish the modern uploader's authority over the underlying photograph or scan. Flickr explicitly says **circa 1923**, whereas the game scores 1923 as exact. This is unresolved, not a determination of infringement. | Hold broad promotion. Trace the exact negative/scan and rights basis; if that cannot be shown, make an explicit decision to exclude it and recheck coverage before relaunch. If retained, review the recorded date precision. No permission was sought and no exclusion or scoring change was made. |
+| **High · closed in Beta 0.27** | [Cockspur Street, Commons #44969428](https://commons.wikimedia.org/wiki/File:Cockspur_Street_(16248229278).jpg): Commons credits Bedford Lemere & Co, names a separate archive image, and reviewers verified [a Flickr upload by Leonard Bentley](https://www.flickr.com/photos/31363949@N02/16248229278/). The upload tag does not establish the modern uploader's authority over the underlying photograph or scan. Flickr explicitly says **circa 1923**, whereas the game scores 1923 as exact. This is unresolved, not a determination of infringement. | Excluded after approval; provenance and date remain unresolved. Keep the record inactive unless suitable evidence and a release decision support reinstatement. |
 | **High · promotion gate** | Configured primary **OSM France HOT** returned HTTP 404 for all three representative direct London tiles and returned 404 during live play. The app switched and loaded nine fallback standard OSM tiles by the second round. Verified on the audit egress, not established worldwide; doing a pin calculation alone is not a visible-map pass. | Cold-test again from normal UK mobile and desktop connections. Confirm a sustainable, policy-compliant primary and fallback before announcing the game widely. Do not silently redirect planned launch traffic to a volunteer endpoint. No provider change in this patch. |
 | **High · fixed in patch** | On the RC, keyboard users could pan the map but neither Enter nor Space placed a pin. Start could leave keyboard focus on the document body. Reproduced in real Chromium with Leaflet. | Enter/Space place a pin at map centre using the existing guess path. Keyboard focus follows transitions; map instructions, pin status, progress and setup choices expose meaningful state. [WCAG keyboard guidance](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html). This does not make a visually based photo puzzle equivalent for nonvisual players. |
 | **High · credit display fixed; provenance exceptions remain** | On RC, in-round credits gave author, licence and source, but did not visibly credit the supplied work title; Where used some hover-only credits, unavailable to touch/keyboard and absent in dated mode. **417 unique files** use CC BY or BY-SA 1–3. [BY-SA 2.0 §4(c)](https://creativecommons.org/licenses/by-sa/2.0/legalcode.en) and [BY 2.5 §4(b)](https://creativecommons.org/licenses/by/2.5/legalcode.en) describe title (where supplied), creator, notices and URI in a manner reasonable to the medium. [Wembley Arena #5188334](https://commons.wikimedia.org/wiki/File:Wembley_Arena.jpg) contains an explicit Peter Stevens Photography 2007 copyright notice missing from the RC. | Keep author/licence/source links under each clue; present titled source credit and Geograph where evidenced on round results. Retain Wembley’s explicit notice on both screens. A source file label is not claimed as an original creator title. Add explicit third-party exclusions to MIT and include the upstream BSD-2-Clause notice for vendored Leaflet CSS in [Third-party notices](THIRD_PARTY_NOTICES.md). Credits do not transfer any rights the licensor did not hold. No spoiler warnings. |
@@ -42,7 +62,7 @@
 | Where + When | Adventurer | 307 | 118 | 204 | 103 |
 | Where + When | Expert | 103 | 39 | 70 | 33 |
 
-All established minima remain met. If Cockspur Street has to be excluded, the measured impact would be 523 → 522 distinct files; Where + When Explorer 107/56/73/34 → **106/55/72/34** and Adventurer 307/118/204/103 → **306/117/203/103** (Greater/Inner/North/South). Expert and Where are unaffected. Westminster remains covered (13 Explorer, 22 Adventurer, 6 Expert dated); all 33 authorities and minimum counts remain. No exclusion was made. Obtain the product decision before making it.
+At the Beta 0.25/0.26 baseline all established minima were met. The Beta 0.27 exclusion changed 523 → 522 distinct files; Where + When Explorer 107/56/73/34 → **106/55/72/34** and Adventurer 307/118/204/103 → **306/117/203/103** (Greater/Inner/North/South). Expert and Where are unaffected. Westminster remains covered (13 Explorer, 22 Adventurer, 6 Expert dated); all 33 authorities and minimum counts remain.
 
 ## Regression and access evidence
 
@@ -80,6 +100,6 @@ Only small live samples and standard service policy checks; no load testing. The
 | Windows Chrome/Edge/Firefox and macOS Safari/Chrome | Keyboard-only completion, visible focus, browser Back/reload, clipboard and high zoom. Screen-reader spot checks: NVDA with Firefox/Edge, VoiceOver with Safari and TalkBack on Android. |
 | WhatsApp, Messenger, Telegram, Discord, email, SMS | Inspect an unsent draft. Record exact score/max/mode/tier text, one tappable canonical URL, cancellation, native vs paste, and preview refresh. No public posting needed. |
 | Facebook, X and Reddit | Inspect the unsent composer. Record if the app removes score text, rewrites a link or omits preview. Retry with Copy Score and paste. |
-| Launch operator | Resolve the Cockspur evidence/decision, confirm a sustainable cold-load basemap path, check Ko-fi normally, then make a fresh GO decision. |
+| Launch operator | Confirm a sustainable cold-load basemap path, check Ko-fi normally, then make a fresh GO decision. |
 
 A leaderboard, new content, tile-style redesign, or alternate nonvisual game mode is not part of this freeze.

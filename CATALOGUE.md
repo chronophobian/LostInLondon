@@ -1,5 +1,7 @@
 # Photo catalogue audit: Beta 0.24
 
+**Beta 0.27 update:** One dated photograph, Cockspur Street (circa 1923), was excluded with no replacement. See the [excluded-photo register](excluded-photos.json) and [current coverage](PRE_LAUNCH_AUDIT.md#beta-027-freeze-update). The Beta 0.24 snapshots below are historical.
+
 Baseline commit: `e2bf6a47f1b47e59fe0320d2263f471d19cf0971`. WGS 84 latitude/longitude (EPSG:4326); coordinate columns are not ordered GeoJSON positions.
 
 ## Before → after

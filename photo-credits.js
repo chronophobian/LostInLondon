@@ -150,7 +150,6 @@ window.LONDON_PHOTO_CREDITS = {
 "43987228":{"title":"2015 London-Woolwich, Anglesea Av-Anglesea Mews 02"},
 "44442695":{"title":"Philip Webb's Red House in Upton","credit":"Ethan Doyle White"},
 "44443562":{"title":"Exterior of Crossness Pumping Station","credit":"Ethan Doyle White"},
-"44969428":{"title":"Cockspur Street"},
 "45588974":{"title":"London, Silvertown, former St Mark's church"},
 "47147916":{"title":"Sadler's Wells Theatre (September 2015)"},
 "49342040":{"title":"Exterior of Kingston Museum"},

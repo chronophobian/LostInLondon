@@ -1,0 +1,50 @@
+{
+  "registerPurpose": "Historical metadata only. Not a gameplay catalogue, not loaded by the game and not proof of authorisation.",
+  "entries": [
+    {
+      "commonsId": 44969428,
+      "status": "excluded",
+      "effectiveVersion": "Beta 0.27",
+      "excludedOn": "2026-12-14",
+      "previousModes": [
+        "Where + When"
+      ],
+      "previousTierEligibility": [
+        "Explorer",
+        "Adventurer"
+      ],
+      "previousPlayableAreas": [
+        "Greater London",
+        "Inner London",
+        "North of the River"
+      ],
+      "creditedSourceTitle": "Cockspur Street",
+      "originalWorkCreditedTo": "Bedford Lemere & Co",
+      "modernUploadSource": "https://www.flickr.com/photos/31363949@N02/16248229278/",
+      "originalDateAsDescribedByUploader": "circa 1923",
+      "rightsFinding": "Commons records a CC BY-SA 2.0 tag on the Leonard Bentley Flickr upload. The tag does not establish authority over the original photograph or digitisation. This is unresolved rights provenance, not a finding of infringement.",
+      "dateFinding": "Flickr describes the capture as circa 1923, not exactly 1923 as previously scored.",
+      "reinstatementGate": "Trace the exact work and scan to a defensible reuse basis, document date precision and obtain a release decision before reinstating.",
+      "archivedGameplayMetadata": {
+        "id": 44969428,
+        "year": 1923,
+        "captureEvidence": "1923",
+        "dateSource": "https://commons.wikimedia.org/wiki/File:Cockspur_Street_(16248229278).jpg",
+        "lat": 51.507124,
+        "lon": -0.127792,
+        "borough": "Westminster",
+        "pinType": "source geotag",
+        "pinSource": "https://commons.wikimedia.org/wiki/File:Cockspur_Street_(16248229278).jpg",
+        "title": "Cockspur Street and Trafalgar Square",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Cockspur_Street_%2816248229278%29.jpg/960px-Cockspur_Street_%2816248229278%29.jpg",
+        "original": "https://upload.wikimedia.org/wikipedia/commons/d/df/Cockspur_Street_%2816248229278%29.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Cockspur_Street_(16248229278).jpg",
+        "author": "Bedford Lemere & Co",
+        "attribution": "Bedford Lemere & Co",
+        "license": "CC BY-SA 2.0",
+        "licenseLink": "https://creativecommons.org/licenses/by-sa/2.0",
+        "dateCheck": "Archive caption explicitly dates the view to 1923"
+      }
+    }
+  ]
+}
