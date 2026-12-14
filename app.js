@@ -227,8 +227,12 @@
   }
 
   function setView(id) {
+    const focused = document.activeElement;
+    const previous = focused?.closest('#welcome, #game, #result, #finished');
+    const moveFocus = previous && previous.id !== id && focused.matches(':focus-visible');
     ['welcome','game','result','finished'].forEach(k => $(k).classList.toggle('hidden', k !== id));
     window.scrollTo({top:0,behavior:'instant'});
+    if (moveFocus) $(id).focus({preventScroll:true});
   }
 
   function toast(message) {
@@ -550,7 +554,10 @@
     const chosen = roundButtons.find(button => !button.disabled && Number(button.dataset.rounds) === settings.rounds)
       || roundButtons.find(button => !button.disabled);
     if (chosen) settings.rounds = Number(chosen.dataset.rounds);
-    for (const button of roundButtons) button.classList.toggle('selected', button === chosen);
+    for (const button of roundButtons) {
+      button.classList.toggle('selected', button === chosen);
+      button.setAttribute('aria-pressed', String(button === chosen));
+    }
     $('start-game').disabled = !chosen;
     const note = $('difficulty-coverage');
     note.textContent = count < 5 ? `Only ${count} eligible photos here. Choose another area, mode or difficulty.` :
@@ -752,25 +759,35 @@
     $('panel-foot').textContent = 'The reviewed photo could not load. Try another location.';
   }
 
-  function updateCredit(candidate) {
-    const el = $('photo-credit');
+  function renderPhotoCredit(el, candidate, revealed) {
     el.replaceChildren();
-    el.append(document.createTextNode('PHOTO: '+candidate.author+' · '+candidate.license+' · '));
-    const a = document.createElement('a');
-    a.href = candidate.source;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    a.textContent = 'CREDIT / SOURCE ↗';
-    if (candidate.attribution && settings.type === 'place') a.title = candidate.attribution;
-    el.append(a);
+    const record = window.LONDON_PHOTO_CREDITS?.[candidate.id];
+    const title = record?.title || '';
+    const credit = revealed && record?.credit ? record.credit : candidate.author;
+    const label = revealed && title ? `“${title}” · ${credit}` : credit;
+    el.append(document.createTextNode(`PHOTO: ${label} · ${candidate.license} · `));
+    if (record?.notice) el.append(document.createTextNode(`${record.notice} · `));
+    const link = (href, text) => {
+      const a = document.createElement('a');
+      a.href = href;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = text;
+      el.append(a);
+    };
+    link(candidate.source, 'CREDIT / SOURCE ↗');
     if (candidate.licenseLink?.startsWith('https://')) {
-      const license = document.createElement('a');
-      license.href = candidate.licenseLink;
-      license.target = '_blank';
-      license.rel = 'noopener noreferrer';
-      license.textContent = ' · LICENCE ↗';
-      el.append(license);
+      el.append(document.createTextNode(' · '));
+      link(candidate.licenseLink, 'LICENCE ↗');
     }
+    if (revealed && Number.isInteger(record?.geograph)) {
+      el.append(document.createTextNode(' · '));
+      link(`https://www.geograph.org.uk/photo/${record.geograph}`, 'GEOGRAPH ↗');
+    }
+  }
+
+  function updateCredit(candidate) {
+    renderPhotoCredit($('photo-credit'), candidate, false);
   }
 
   function makeIcon(actual=false) {
@@ -819,7 +836,7 @@
         }
       });
       layer.on('load', () => {
-        if (isGuessMap && !guess) $('map-hint').textContent = '↳ TAP THE MAP TO DROP YOUR GUESS';
+        if (isGuessMap && !guess) $('map-hint').textContent = '↳ TAP THE MAP OR PRESS ENTER TO GUESS';
       });
       layer.addTo(targetMap);
       targetMap._lostInLondonTileLayer = layer;
@@ -869,14 +886,21 @@
       zoomSnap:1, zoomDelta:1, inertia:false, tapTolerance:18
     });
     addReliableTiles(map, true);
-    map.on('click', evt => {
+    const placeGuess = latlng => {
       if (!sceneReady || answered) return;
-      guess = [evt.latlng.lat,evt.latlng.lng];
+      guess = [latlng.lat,latlng.lng];
       if (!guessMarker) guessMarker = L.marker(guess,{icon:makeIcon()}).addTo(map);
       else guessMarker.setLatLng(guess);
       $('selected-coords').textContent = `${guess[0].toFixed(4)}° N, ${Math.abs(guess[1]).toFixed(4)}° ${guess[1] < 0 ? 'W' : 'E'}`;
       $('map-hint').textContent = 'PIN PLACED — READY TO LOCK IN';
       $('submit-guess').disabled = false;
+    };
+    map.on('click', evt => placeGuess(evt.latlng));
+    const mapElement = $('map');
+    mapElement.addEventListener('keydown', event => {
+      if (event.target !== mapElement || (event.key !== 'Enter' && event.key !== ' ')) return;
+      event.preventDefault();
+      placeGuess(map.getCenter());
     });
     // The reset button lives OUTSIDE Leaflet's control container, so it
     // remains visible even if the library styling is unavailable.
@@ -1121,6 +1145,7 @@
 
   function renderProgress() {
     $('progress-track').replaceChildren();
+    $('progress-track').setAttribute('aria-label', `Round ${roundIndex + 1} of ${settings.rounds}`);
     for (let i=0;i<settings.rounds;i++) {
       const item = document.createElement('span');
       if (i<roundIndex) item.classList.add('complete');
@@ -1167,7 +1192,7 @@
     photo = null;
     $('round-label').textContent = `${String(roundIndex+1).padStart(2,'0')} / ${String(settings.rounds).padStart(2,'0')}`;
     $('score-total').textContent = formatNumber(points);
-    $('map-hint').textContent = '↳ TAP THE MAP TO DROP YOUR GUESS';
+    $('map-hint').textContent = '↳ TAP THE MAP OR PRESS ENTER TO GUESS';
     $('selected-coords').innerHTML = '<span class="pin-small">●</span> NO PIN PLACED YET';
     $('submit-guess').disabled = true;
     $('year-guess').classList.toggle('hidden', settings.type !== 'both');
@@ -1284,6 +1309,7 @@
       `YOUR GUESS: ${yearValue} · ${yearDifference} ${yearDifference===1?'YEAR':'YEARS'} OUT`;
     $('result-location').textContent = photo.title.length>74 ? photo.title.slice(0,71)+'…' : photo.title;
     $('result-area').textContent = describeArea(photo.lat,photo.lon) + ' · '+photo.lat.toFixed(4)+'°, '+photo.lon.toFixed(4)+'°';
+    renderPhotoCredit($('result-photo-credit'), photo, true);
     $('next-round').innerHTML = roundIndex+1===settings.rounds ? 'VIEW FINAL SCORE <span>→</span>' : 'NEXT LOCATION <span>→</span>';
     setView('result');
     showResultMap();

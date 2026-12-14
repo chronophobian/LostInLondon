@@ -515,3 +515,6 @@ html:has(#welcome:not(.hidden), #finished:not(.hidden)) {
 #share-copy-dialog form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 #share-copy-dialog button { min-height: 44px; }
 #share-copy-dialog :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Source-supplied titles/attributions can wrap without moving the fixed controls. */
+#result-photo-credit { max-height: none; overflow-wrap: anywhere; }

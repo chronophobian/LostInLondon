@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://commons.wikimedia.org" crossorigin>
   <link rel="preconnect" href="https://upload.wikimedia.org">
   <link rel="stylesheet" href="vendor/leaflet.css?v=1.9.4">
-  <link rel="stylesheet" href="styles.css?v=0.25">
+  <link rel="stylesheet" href="styles.css?v=0.26">
   <style>
     html:has(#welcome:not(.hidden)) { overscroll-behavior-y: none; }
     #welcome .setup-action #start-game { height: 49px; padding-block: 10px; }
@@ -155,7 +155,7 @@
     </header>
 
     <main class="main">
-      <section id="welcome" class="welcome-wrap" aria-labelledby="welcome-title">
+      <section id="welcome" tabindex="-1" class="welcome-wrap" aria-labelledby="welcome-title">
         <div class="welcome-art" aria-hidden="true">
           <div class="art-lines"></div>
           <svg class="art-london-map" viewBox="0 0 620 540" preserveAspectRatio="xMidYMid meet" focusable="false" aria-hidden="true">
@@ -200,14 +200,14 @@
           <p>Study a real London photo and drop a pin on the map.<br>Choose <strong>Where</strong> (289 photos) or <strong>Where + When</strong> (307 photos).</p>
           <div class="settings">
             <fieldset><legend>HUNTING GROUND</legend><div class="segmented" id="mode-select">
-              <button class="selected" data-mode="all" type="button">GREATER LONDON</button>
-              <button data-mode="central" type="button">INNER LONDON</button>
-              <button data-mode="north" type="button">NORTH OF THE RIVER</button>
-              <button data-mode="south" type="button">SOUTH OF THE RIVER</button>
+              <button class="selected" data-mode="all" type="button" aria-pressed="true">GREATER LONDON</button>
+              <button data-mode="central" type="button" aria-pressed="false">INNER LONDON</button>
+              <button data-mode="north" type="button" aria-pressed="false">NORTH OF THE RIVER</button>
+              <button data-mode="south" type="button" aria-pressed="false">SOUTH OF THE RIVER</button>
             </div></fieldset>
             <fieldset><legend>GUESSING MODE</legend><div class="segmented" id="game-type-select">
-              <button class="selected" data-type="place" type="button">WHERE</button>
-              <button data-type="both" type="button">WHERE + WHEN</button>
+              <button class="selected" data-type="place" type="button" aria-pressed="true">WHERE</button>
+              <button data-type="both" type="button" aria-pressed="false">WHERE + WHEN</button>
             </div></fieldset>
             <fieldset><legend>DIFFICULTY</legend><div class="segmented" id="difficulty-select">
               <button type="button" data-difficulty="explorer" aria-pressed="false" title="Iconic locations. Map search is off.">EXPLORER <small>EASY</small></button>
@@ -215,12 +215,12 @@
               <button type="button" data-difficulty="expert" aria-pressed="false" title="Less familiar locations. Map search is off.">EXPERT <small>HARD</small></button>
             </div></fieldset>
             <fieldset><legend>NUMBER OF ROUNDS</legend><div class="segmented" id="round-select">
-              <button class="selected" data-rounds="5" type="button">5 ROUNDS</button>
-              <button data-rounds="10" type="button">10 ROUNDS</button>
+              <button class="selected" data-rounds="5" type="button" aria-pressed="true">5 ROUNDS</button>
+              <button data-rounds="10" type="button" aria-pressed="false">10 ROUNDS</button>
             </div></fieldset>
             <fieldset><legend>ROUND TIMER</legend><div class="segmented" id="timer-select">
-              <button class="selected" data-timer="0" type="button">NO LIMIT</button>
-              <button data-timer="90" type="button">90 SECONDS</button>
+              <button class="selected" data-timer="0" type="button" aria-pressed="true">NO LIMIT</button>
+              <button data-timer="90" type="button" aria-pressed="false">90 SECONDS</button>
             </div></fieldset>
             <p id="difficulty-coverage" role="status" hidden></p>
           </div>
@@ -248,7 +248,7 @@
         </div>
       </section>
 
-      <section id="game" class="game-view hidden" aria-label="Game board">
+      <section id="game" tabindex="-1" class="game-view hidden" aria-label="Game board">
         <div class="game-info">
           <div class="section-name">CURRENT EXPLORATION <span id="round-label">01 / 05</span></div>
           <div class="score-group"><span class="score-caption">TOTAL SCORE</span><b id="score-total">0</b><small>PTS</small></div>
@@ -278,16 +278,16 @@
               <div id="area-search-options" class="area-search-options" role="listbox" aria-label="Matching London places" hidden></div>
               <small id="area-search-credit" class="area-search-credit" hidden>Place search © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> · <a href="https://photon.komoot.io/" target="_blank" rel="noopener noreferrer">Photon</a></small>
             </div>
-            <div class="map-holder"><div id="map" role="application" aria-label="Map centred on London: drag and zoom, tap to place your guess"></div><button type="button" id="reset-map" class="reset-london-button" aria-label="Reset map to London" title="Reset map to London"><span aria-hidden="true">⌖</span> RESET TO LONDON</button><div class="map-hint" id="map-hint">↳ TAP THE MAP TO DROP YOUR GUESS</div></div>
+            <div class="map-holder"><div id="map" role="application" aria-label="Guessing map. Drag or use arrow keys to move. Use plus and minus to zoom. Click or tap to place a pin, or press Enter to place it at the map centre."></div><button type="button" id="reset-map" class="reset-london-button" aria-label="Reset map to London" title="Reset map to London"><span aria-hidden="true">⌖</span> RESET TO LONDON</button><div class="map-hint" id="map-hint">↳ TAP THE MAP OR PRESS ENTER TO GUESS</div></div>
             <div class="year-guess" id="year-guess"><div class="year-topline"><div><span class="panel-kicker">TIME MACHINE</span><h3>WHEN WAS IT TAKEN?</h3></div><output id="year-number" for="year-slider">2026</output></div><input id="year-slider" type="range" min="1850" max="2026" value="2026" step="1" aria-label="Guess photograph year"><div class="year-scale"><span>1850</span><span>1900</span><span>1950</span><span>2000</span><span id="year-max-label">2026</span></div></div>
             <div class="panel-foot" id="panel-foot">Both answers count. Photo dates come from original image metadata.</div>
           </div>
         </div>
-        <div class="progress-track" id="progress-track" aria-label="Round progress"></div>
-        <div class="round-action"><div class="round-action-inner"><aside class="open-beta-note" aria-label="Open Beta"><p><strong>Open Beta</strong> Free to play and share. No account needed.</p><p>Questions or ideas? <a href="https://github.com/jah1979/LostInLondon/issues/new" target="_blank" rel="noopener noreferrer">Contact Chronophobian</a> <small>(public; GitHub sign-in required)</small>.</p></aside><div class="guess-actions round-controls"><div class="selected-coords" id="selected-coords"><span class="pin-small">●</span> NO PIN PLACED YET</div><button id="submit-guess" class="button button-main guess-button" type="button" disabled>LOCK IN WHERE + WHEN <span>→</span></button></div></div></div>
+        <div class="progress-track" id="progress-track" role="img" aria-label="Round progress"></div>
+        <div class="round-action"><div class="round-action-inner"><aside class="open-beta-note" aria-label="Open Beta"><p><strong>Open Beta</strong> Free to play and share. No account needed.</p><p>Questions or ideas? <a href="https://github.com/jah1979/LostInLondon/issues/new" target="_blank" rel="noopener noreferrer">Contact Chronophobian</a> <small>(public; GitHub sign-in required)</small>.</p></aside><div class="guess-actions round-controls"><div class="selected-coords" id="selected-coords" role="status"><span class="pin-small">●</span> NO PIN PLACED YET</div><button id="submit-guess" class="button button-main guess-button" type="button" disabled>LOCK IN WHERE + WHEN <span>→</span></button></div></div></div>
       </section>
 
-      <section id="result" class="result-wrap hidden" aria-label="Round result">
+      <section id="result" tabindex="-1" class="result-wrap hidden" aria-label="Round result">
         <div class="result-content">
           <div class="result-super">ROUND <span id="result-round">01</span> / RESULTS</div>
           <div class="result-big"><div class="result-kicker">DISTANCE FROM TARGET</div><div class="result-distance" id="result-distance">1.2 <small>KM</small></div></div>
@@ -297,12 +297,13 @@
           <div class="result-breakdown"><div><span>WHERE POINTS</span><strong id="result-place-points">0 / 5,000</strong></div><div id="result-time-breakdown"><span>WHEN POINTS</span><strong id="result-year-points">0 / 5,000</strong></div></div>
           <div class="time-reveal" id="time-reveal"><span>THE DATE</span><strong id="correct-year">1984</strong><span id="year-delta">YOUR GUESS: 1990 · 6 YEARS OUT</span></div>
           <div class="location-reveal"><span>THE ACTUAL LOCATION</span><h3 id="result-location">Camden Town</h3><p id="result-area">NORTH LONDON</p></div>
+          <div class="photo-credit" id="result-photo-credit"></div>
         </div>
         <div class="result-map-wrap"><div id="result-map" aria-label="Map showing your guess and the correct location"></div><div class="result-legend"><span><i class="legend-guess"></i> YOUR GUESS</span><span><i class="legend-actual"></i> ACTUAL LOCATION</span></div></div>
         <div class="round-action"><div class="round-action-inner"><aside class="open-beta-note" aria-label="Open Beta"><p><strong>Open Beta</strong> Free to play and share. No account needed.</p><p>Questions or ideas? <a href="https://github.com/jah1979/LostInLondon/issues/new" target="_blank" rel="noopener noreferrer">Contact Chronophobian</a> <small>(public; GitHub sign-in required)</small>.</p></aside><div class="round-controls"><button class="button button-main" id="next-round" type="button">NEXT LOCATION <span>→</span></button></div></div></div>
       </section>
 
-      <section id="finished" class="finished-wrap hidden" aria-label="Game complete">
+      <section id="finished" tabindex="-1" class="finished-wrap hidden" aria-label="Game complete">
         <div class="finish-detail"><div class="eyebrow"><span class="line"></span> EXPLORATION COMPLETE</div><div class="finish-symbol">◎</div><h1 id="finish-title">LONDON <em>LEGEND.</em></h1><p id="finish-desc">You've wandered all across the capital.</p><div class="final-score-label">YOUR FINAL SCORE</div><div class="final-score"><b id="final-points">21,800</b><span id="final-max">/ 25,000 PTS</span></div><p class="best-score" id="best-score"></p><div class="finish-note">CHALLENGE YOUR MATES. NO LOGIN, NO NONSENSE. REAL PHOTOS OF LONDON.</div></div>
         <div class="round-action finish-action">
           <div class="round-action-inner"><aside class="open-beta-note" aria-label="Open Beta"><p><strong>Open Beta</strong> Free to play and share. No account needed.</p><p>Questions or ideas? <a href="https://github.com/jah1979/LostInLondon/issues/new" target="_blank" rel="noopener noreferrer">Contact Chronophobian</a> <small>(public; GitHub sign-in required)</small>.</p></aside>
@@ -311,7 +312,7 @@
         </div>
       </section>
     </main>
-    <footer class="footer"><span>GEO-TAGGED PHOTOS + DATES: <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">WIKIMEDIA COMMONS</a> · MAP AND TUBE DATA: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OPENSTREETMAP CONTRIBUTORS</a> · ADDITIONAL RIVER DATA: <a href="https://www.ordnancesurvey.co.uk/products/os-open-map-local" target="_blank" rel="noopener noreferrer">OS OPENMAP–LOCAL</a> · CONTAINS OS DATA © CROWN COPYRIGHT AND DATABASE RIGHT 2026 (<a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener noreferrer">OGL v3</a>) · <span class="geograph-thanks">With thanks to <a href="https://www.geograph.org.uk/" target="_blank" rel="noopener noreferrer">Geograph Britain and Ireland</a> and its contributing photographers for helping document Britain's geography and history.</span> · BETA 0.25</span></footer>
+    <footer class="footer"><span>GEO-TAGGED PHOTOS + DATES: <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">WIKIMEDIA COMMONS</a> · MAP AND TUBE DATA: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OPENSTREETMAP CONTRIBUTORS</a> · ADDITIONAL RIVER DATA: <a href="https://www.ordnancesurvey.co.uk/products/os-open-map-local" target="_blank" rel="noopener noreferrer">OS OPENMAP–LOCAL</a> · CONTAINS OS DATA © CROWN COPYRIGHT AND DATABASE RIGHT 2026 (<a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener noreferrer">OGL v3</a>) · <span class="geograph-thanks">With thanks to <a href="https://www.geograph.org.uk/" target="_blank" rel="noopener noreferrer">Geograph Britain and Ireland</a> and its contributing photographers for helping document Britain's geography and history.</span> · <a href="privacy.html">PRIVACY</a> · BETA 0.26</span></footer>
     <dialog id="share-copy-dialog" aria-labelledby="share-copy-title" aria-describedby="share-copy-help">
       <h2 id="share-copy-title">Copy to share</h2>
       <p id="share-copy-help"></p>
@@ -349,8 +350,9 @@
   <script src="thames-geometry.js?v=20261211-thames"></script>
   <script src="photo-catalog.js?v=20261030-16"></script>
   <script src="reviewed-photos.js?v=0.24"></script>
-  <script src="dated-photos.js?v=0.24"></script>
+  <script src="dated-photos.js?v=0.26"></script>
   <script src="difficulty-photos.js?v=0.24"></script>
-  <script src="app.js?v=0.25"></script>
+  <script src="photo-credits.js?v=0.26"></script>
+  <script src="app.js?v=0.26"></script>
 </body>
 </html>

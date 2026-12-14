@@ -2,15 +2,17 @@
 
 A free, mobile-friendly London-only photo-geography game, inspired by location guessing and the date-estimation mechanic in TimeGuessr. It works as a **static website** — no database, API key or player account required.
 
-Live game: [Lost in London](https://chronophobian.github.io/LostInLondon/) · **Beta 0.25**
+Live game: [Lost in London](https://chronophobian.github.io/LostInLondon/) · **Beta 0.26**
+
+See the [privacy notice](https://chronophobian.github.io/LostInLondon/privacy.html) and [pre-launch audit and testing guide](PRE_LAUNCH_AUDIT.md).
 
 ## Play
 
 1. Choose a hunting ground: **Greater London**, **Inner London** (roughly a 7 km radius), **North of the River**, or **South of the River**. North/South modes cover Greater London on the selected side of the Thames.
 2. Choose **Where** or **Where + When**, a difficulty, and 5 or 10 rounds.
 3. Optionally set a 90-second round timer.
-4. Inspect a real London photo. In **Adventurer**, you can also search the map by area or landmark. The local place list responds instantly; for less familiar London locations, select **Search all London** from the suggestions to look up OpenStreetMap places via Photon on demand. This re-centres the map without placing a guess pin. In **Where + When** mode, estimate the photo year; in **Where**, guess the location without a date prompt. On mobile, pinch with two fingers to zoom (up to 4×) and drag the photo to pan; on desktop, use the mouse wheel or +/− buttons. Map pan and zoom work on all difficulties.
-5. Reveal the actual location and year, with separate scores for both answers.
+4. Inspect a real London photo. In **Adventurer**, you can also search the map by area or landmark. The local place list responds instantly; for less familiar London locations, select **Search all London** from the suggestions to look up OpenStreetMap places via Photon on demand. This re-centres the map without placing a guess pin. In **Where + When** mode, estimate the photo year; in **Where**, guess the location without a date prompt. On mobile, pinch with two fingers to zoom (up to 4×) and drag the photo to pan; on desktop, use the mouse wheel or +/− buttons. Map pan and zoom work on all difficulties. On the keyboard, focus the guessing map, use the arrow and +/− keys to position it, then press Enter to place a pin at its centre.
+5. Lock in to see the scoring pin and location points. **Where + When** also shows the capture year and separate year points.
 6. Share your game link and your score with mates.
 
 Each location guess can earn up to **5,000 points**. In Where + When mode, the year is worth up to another **5,000 points**, so a 5-round game has a maximum of **50,000 points**. Scores are calculated by distance (haversine) and the absolute number of years off. Personal bests are stored only in the player's browser and are tracked separately by difficulty; existing bests stay with Adventurer.
@@ -66,7 +68,7 @@ Then visit http://localhost:8000.
 
 - **Where (default):** 289 individually reviewed photographs from all 32 boroughs and the City of London. `reviewed-photos.js` records each Commons source, photographer, licence and answer pin in WGS 84 (EPSG:4326). Pins may represent the photographed landmark, camera position, or a source geotag whose type was not specified. Rounds draw from this list only, respect the selected area, and do not repeat within a game. Images are loaded from Wikimedia Commons as needed, with the original as a fallback if the preview fails. The curated list is not replaced by the weekly catalogue refresh.
 - **Where + When:** 307 individually reviewed location-and-year clues, including 50 additional archive photographs from 1897–1991. The curated list in `dated-photos.js` records the source’s explicit original capture date/year, never the upload/submission timestamp. Conflicting dates are excluded. One archive labels its traffic photograph “circa 1927”; the reveal shows that uncertainty and guesses within one year receive full year points. See the source link on each round for evidence. The same selection, image-loading and region rules as Where apply.
-- **Credits and licences:** Each loaded photo includes the creator attribution, a link to its Commons file page and, when supplied, its licence. Please keep this credit line visible when modifying the game.
+- **Credits and licences:** Each loaded photo includes the creator attribution, a link to its Commons file page and, when supplied, its licence. The round result also displays the work title or named source credit and Geograph provenance where available. Please keep these credits accessible when modifying the game.
 - With thanks to [Geograph Britain and Ireland](https://www.geograph.org.uk/) and its contributing photographers for helping document Britain's geography and history. This acknowledgement is separate from individual photo credits and is not an endorsement.
 - **OpenStreetMap:** Maps are rendered with Leaflet and OpenStreetMap data/tiles and retain the required copyright credit.
 
@@ -83,10 +85,10 @@ Then visit http://localhost:8000.
 - Commons photo coordinates, captions and dates are community-supplied and may occasionally be imperfect. The date recorded for a scanned historical photograph may not reflect the shutter date. This is an exploratory game, not a certified historic GIS dataset.
 - Both modes use their curated lists. Photos still load from Commons and may fail on slow or restricted networks; use **Try another location** to retry.
 - **Share Game** shares the canonical game link. **Share Your Score** includes your points, maximum, mode, difficulty and the link. **Copy Score** stays available on the results screen, even when native sharing is supported. Players receive random rounds, not the same seeded/daily challenge. Scores are local to each browser, not posted to a leaderboard.
-- This is a small personal/demo site. Before high-traffic promotion, review the Wikimedia Commons API etiquette/terms and [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/) and consider a dedicated map tile provider.
+- This is a small personal/demo site. Before high-traffic promotion, review the Wikimedia Commons API etiquette/terms and both map tile policies: [OSM France](https://www.openstreetmap.fr/usage/) for primary HOT tiles and [OpenStreetMap Foundation](https://operations.osmfoundation.org/policies/tiles/) for the fallback. Consider a suitable tile provider before wider promotion.
 
 
-**Additional place search attribution:** Landmark and place search is provided by [Photon (komoot)](https://photon.komoot.io/) using © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under ODbL. Place search is separate from the Wikimedia Commons image metadata and Ordnance Survey river geometry. The public Photon endpoint is provided on a best-effort basis with fair-use limits.
+**Additional place search attribution:** Landmark and place search is provided by [Photon (komoot)](https://photon.komoot.io/) using © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under ODbL. Place search is separate from the Commons image metadata and the shipped Thames geometry. The public Photon endpoint is provided on a best-effort basis with fair-use limits.
 
 ### Legacy uncurated photo index
 
@@ -94,9 +96,9 @@ Before BETA 0.18, Where + When first checked `photo-catalog.js`, a **metadata-on
 
 The index is generated outside gameplay by `scripts/build_photo_catalog.py` and refreshed through `.github/workflows/refresh-photo-catalog.yml`. The workflow can run manually or weekly. The generator makes a modest number of sequential, identified Wikimedia API requests and replaces the catalogue only after minimum validation checks. It stores Commons IDs, coordinates, capture year where known, image URL, source, author, licence and licence link — never image files.
 
-For each round, cached and indexed records must still pass the selected game area's coordinates and, in Where + When mode, the original date test. Seen photos are excluded. If the catalogue is empty, exhausted or an image fails to load, the existing live Commons search remains available. Image downloads still depend on Wikimedia and the player's connection. The game does not mirror or proxy photos. The legacy index and scheduled workflow do not change either curated list.
+Before the curated pools took over, cached and indexed records were filtered by game area and original capture date; a failed indexed image could fall back to live Commons search. That path is not used to select rounds in the open beta. Image downloads still depend on Wikimedia and the player's connection. The game does not mirror or proxy photos. The legacy index and scheduled workflow do not change either curated list.
 
-**First build:** In GitHub, open **Actions → Refresh London photo catalogue → Run workflow** if the initial push has not triggered an automatic build. The initial version of `photo-catalog.js` contains zero photos until the generator succeeds. Do not assume the loading improvement is active before the index is populated.
+**First build:** In GitHub, open **Actions → Refresh London photo catalogue → Run workflow** if the initial push has not triggered an automatic build. The legacy file is not used to select rounds in the open beta. Both playable modes use only the reviewed catalogues, even if every attempted image in a round fails.
 
 ## Geograph API pilot (manual, secure)
 
@@ -129,7 +131,7 @@ The pilot is isolated from production: `app.js`, `index.html`, existing Wikimedi
 
 ## Code and photo licences
 
-The game code in this folder is released under MIT (see `LICENSE`). Photographs are **not** distributed with the code: they are served directly from Commons and retain their own independent licences and attribution requirements. OpenStreetMap data and Leaflet have separate terms and copyright notices.
+The game code in this folder is released under MIT (see `LICENSE`). Photographs are **not** distributed with the code: they are served directly from Commons and retain their own independent licences and attribution requirements. OpenStreetMap data and Leaflet have separate terms and copyright notices. See [Third-party notices](THIRD_PARTY_NOTICES.md) for the bundled Leaflet terms.
 
 ## Deployment check
 
@@ -139,7 +141,7 @@ This static site is published with GitHub Pages from the root of the `main` bran
 ### Landing-page boundary attribution
 The decorative Greater London outline was simplified from Ordnance Survey Boundary-Line geometry distributed in [utisz/compound-cities](https://github.com/utisz/compound-cities/blob/master/greater-london.geo.json), under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Contains Ordnance Survey data © Crown copyright and database right. The landing-page Thames artwork and Tube-inspired lines are illustrative, not official GIS layers or official Transport for London route maps.
 
-**Game-mode river source:** Coordinates in thames-geometry.js derive from Ordnance Survey OS Open Rivers data, © Crown copyright and database right 2026, used under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). [Ordnance Survey](https://www.ordnancesurvey.co.uk/products/os-open-rivers) describes the product as a generalised watercourse centreline. The extraction script and GitHub Actions workflow periodically regenerate a local copy, so gameplay requires no external river API.
+**Game-mode river source:** The shipped `thames-geometry.js` uses [OpenStreetMap Thames relation 2263653](https://www.openstreetmap.org/relation/2263653), © OpenStreetMap contributors, under ODbL. The separate decorative Thames artwork uses Ordnance Survey OS OpenMap–Local data under OGL v3. Gameplay uses the shipped geometry and does not query a river API. The older OS-based generation workflow is not the provenance of the shipped file.
 
 
 ## Beta 0.25: sharing and preview compatibility
